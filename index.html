@@ -50,7 +50,7 @@ textarea{height:120px;padding:12px;font-size:13px;font-family:ui-monospace,Menlo
 .bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.bar>i{display:block;height:100%;background:var(--glow);border-radius:3px}
 .pill{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:15px;font-size:13px;font-weight:800;background:var(--glow);color:#1A0E08;white-space:nowrap}
 .note{font-size:12px;color:var(--mute);line-height:1.45}
-.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;height:calc(78px + env(safe-area-inset-bottom));padding:6px 10px env(safe-area-inset-bottom);background:rgba(20,14,11,.88);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));z-index:20}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;height:calc(78px + env(safe-area-inset-bottom));padding:6px 10px env(safe-area-inset-bottom);background:rgba(20,14,11,.88);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:20}
 .tab{border:0;background:none;color:var(--mute);font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
 .tab[aria-current=page]{color:var(--ink);font-weight:800}
 .tab svg{width:24px;height:24px}
@@ -119,6 +119,7 @@ details.more{border-top:1px solid var(--line);padding:4px 0}details.more summary
 <button class="tab" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.6 17.6a8.5 8.5 0 1 1 12.8 0"/><path d="M12 12l3-3"/></svg>Now</button>
 <button class="tab" data-go="ladder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v18M17 3v18M7 7h10M7 12h10M7 17h10"/></svg>Ladder</button>
 <button class="tab" data-go="checkin" aria-label="Check in"><span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button>
+<button class="tab" data-go="crew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><circle cx="16.5" cy="9" r="3"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M14 14.2a5.5 5.5 0 0 1 7.5 5.8"/></svg>Crew</button>
 <button class="tab" data-go="you"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>You</button>
 </nav>
 <div class="sheetbg" id="sbg"></div>
@@ -309,7 +310,7 @@ function noteEvents() {
   let changed = false;
   if (ct && state.lastTier !== ct[0]) {
     const order = TIERS.map(x => x[0]);
-    if (state.lastTier && order.indexOf(ct[0]) > order.indexOf(state.lastTier)) { state.events.push({ t: 'tier', tier: ct[0], at: Date.now() }); toast('You ascended to ' + ct[0]); }
+    if (state.lastTier && order.indexOf(ct[0]) > order.indexOf(state.lastTier)) { state.events.push({ t: 'tier', tier: ct[0], at: Date.now() }); toast('You ascended to ' + ct[0]); if (supaOn) supaEvent('tier', { tier: ct[0] }); }
     state.lastTier = ct[0]; changed = true;
   }
   for (const r of state.readings) {
@@ -330,6 +331,12 @@ function startCrew() {
 }
 function respectCount(u) { let n = 0; for (const k in respects) if (k !== u && respects[k].includes(u)) n++; return n; }
 async function toggleRespect(u) {
+  if (supaOn) {
+    if (u === me) return;
+    if ((respects[me] || []).includes(u)) await sb.from('crew_respects').delete().eq('from_id', me).eq('to_id', u);
+    else { if (!respectsLeft()) { toast('You’ve given your 3 respects this week'); return; } const { error } = await sb.from('crew_respects').insert({ from_id: me, to_id: u, crew_id: crewInfo.id }); if (error) { toast(/RESPECT_LIMIT/.test(error.message) ? 'You’ve given your 3 respects this week' : 'Couldn’t send respect'); } else { supaEvent('respect', { to: crew[u] && crew[u].name, to_id: u }); toast('Respect sent · ' + respectsLeft() + ' left this week'); } }
+    await supaRespects(); return;
+  }
   if (!db || !me || u === me) return;
   const mine = (respects[me] || []).slice(), i = mine.indexOf(u);
   if (i >= 0) mine.splice(i, 1); else mine.push(u);
@@ -341,7 +348,7 @@ async function toggleRespect(u) {
 const INVITE_URL = 'https://claude.ai/artifact/KwEZpNFWvMgV8JYnZRuCDA';
 function avatar(name, size) { const n = String(name || '?').trim(); return `<span aria-hidden="true" style="width:${size}px;height:${size}px;border-radius:${size / 2}px;background:#4A3528;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:${Math.round(size * .4)}px;flex:none">${esc(n.charAt(0).toUpperCase())}</span>`; }
 function vCrew() {
-  if (mode !== 'cloud') return `<div class="head"><h1 class="disp" style="font-size:40px;margin:0">Crew</h1></div><div class="wrap"><div class="card stack" style="text-align:center"><div class="disp" style="font-size:28px">Sign in to join</div><p class="note" style="margin:0">Open RNKED while signed in to Claude to see the founding crew.</p></div></div>`;
+  if (mode !== 'cloud' && !supaOn) return vCrewJoin();
   const ids = Object.keys(crew).filter(u => crew[u] && crew[u].score != null);
   const ranked = ids.sort((a, b) => (crew[b].score - crew[a].score) || ((crew[b].vcount || 0) - (crew[a].vcount || 0)));
   const mine = crew[me], myScore = scoreAt(today()).score;
@@ -352,16 +359,16 @@ function vCrew() {
     <span style="font-size:12px;font-weight:700;color:${d > 0 ? 'var(--blue)' : 'var(--mute)'};width:34px;text-align:right">${d == null || d === 0 ? '—' : (d > 0 ? '+' : '−') + Math.abs(d)}</span>
     <span class="num" style="font-size:24px;font-weight:800;width:36px;text-align:right">${c.score}</span></button>`; };
   const feed = [];
-  for (const u of ids) for (const ev of (crew[u].events || [])) feed.push({ u, ev });
+  if (!supaOn) for (const u of ids) for (const ev of (crew[u].events || [])) feed.push({ u, ev });
   feed.sort((a, b) => b.ev.at - a.ev.at);
-  const feedHtml = feed.slice(0, 8).map(({ u, ev }) => { const c = crew[u], when = Math.max(0, Math.round((Date.now() - ev.at) / 36e5)); const txt = ev.t === 'tier' ? `ascended to ${esc(ev.tier)}` : `verified ${esc((PID[ev.pillar] || {}).name || 'a pillar')}`; return `<div class="li">${avatar(c.name, 32)}<div style="flex:1"><div><b>${esc(c.name)}</b> ${txt}</div><div class="note">${when < 1 ? 'Just now' : when < 24 ? when + 'h ago' : Math.round(when / 24) + 'd ago'}</div></div>${u !== me ? `<button class="btn sm ${(respects[me] || []).includes(u) ? '' : 'ghost'}" data-respect="${esc(u)}">Respect</button>` : ''}</div>`; }).join('');
-  return `<div class="head"><h1 class="disp" style="font-size:40px;margin:0">Crew</h1><span class="note">${ids.length} of 20 founding spots</span></div>
+  const feedHtml = supaOn ? feedHtmlLive(12) : feed.slice(0, 8).map(({ u, ev }) => { const c = crew[u], when = Math.max(0, Math.round((Date.now() - ev.at) / 36e5)); const txt = ev.t === 'tier' ? `ascended to ${esc(ev.tier)}` : `verified ${esc((PID[ev.pillar] || {}).name || 'a pillar')}`; return `<div class="li">${avatar(c.name, 32)}<div style="flex:1"><div><b>${esc(c.name)}</b> ${txt}</div><div class="note">${when < 1 ? 'Just now' : when < 24 ? when + 'h ago' : Math.round(when / 24) + 'd ago'}</div></div>${u !== me ? `<button class="btn sm ${(respects[me] || []).includes(u) ? '' : 'ghost'}" data-respect="${esc(u)}">Respect</button>` : ''}</div>`; }).join('');
+  return `<div class="head"><h1 class="disp" style="font-size:40px;margin:0">Crew</h1><span class="${supaOn ? 'live' : 'note'}">${supaOn ? '<i></i>' : ''}${ids.length} of 20 founding spots</span></div>
   <div class="wrap stack" style="padding-top:6px">
    ${!state.crewOn ? `<div class="card stack"><div style="font-weight:700">You’re hidden from the board</div><p class="note" style="margin:0">Turn on crew visibility to rank with everyone else.</p><button class="btn" data-crewon>Join the board</button></div>` : ''}
    ${equals.length ? `<div style="background:var(--night);color:#fff;border-radius:20px;padding:16px"><div style="font-size:12px;font-weight:600;color:#BDAB9C">Your equals · within 3 points</div>${equals.map(u => `<button class="row" data-member="${esc(u)}" style="width:100%;margin-top:10px;background:#1C1512;border:1px solid #33271F;border-radius:14px;padding:10px 12px;color:#fff;cursor:pointer;text-align:left">${avatar(crew[u].name, 34)}<span style="flex:1"><span style="display:block;font-weight:700">${esc(crew[u].name)}</span><span style="font-size:12px;color:#BDAB9C">${esc(crew[u].tier || '')} · ${crew[u].score - myScore === 0 ? 'level with you' : (crew[u].score > myScore ? '+' : '−') + Math.abs(crew[u].score - myScore) + ' vs you'}</span></span><span class="num" style="font-size:26px;font-weight:800">${crew[u].score}</span></button>`).join('')}</div>` : ''}
    <div class="card" style="padding-bottom:4px"><div class="row" style="justify-content:space-between;margin-bottom:4px"><span class="lab">The board</span><span class="note">Score · this week</span></div>${ranked.length ? ranked.map(row).join('') : '<p class="note">No one has ranked yet. You could be first.</p>'}</div>
-   ${feedHtml ? `<div class="card"><span class="lab">Moves</span>${feedHtml}</div>` : ''}
-   <div class="card stack"><div style="font-weight:700">Invite someone</div><p class="note" style="margin:0">${isOwner ? 'Copy the link, then add them as a Contributor from the Share menu so they can open it and rank.' : 'Copy the link and send it. The founder adds new members.'}</p><button class="btn ghost" data-invite>Copy invite</button></div>
+   ${feedHtml ? `<div class="card"><div class="row" style="justify-content:space-between"><span class="lab">Live moves</span>${supaOn ? `<span class="note">${respectsLeft()} respect${respectsLeft() === 1 ? '' : 's'} left this week</span>` : ''}</div>${feedHtml}</div>` : ''}
+   ${supaOn ? `<div class="card stack"><div class="kick">Invites</div>${crewInfo.is_owner ? `<div class="disp" style="font-size:40px">Code ${esc(crewInfo.code)}</div><p class="note" style="margin:0">Only you can see this. Send the link; if they add RNKED to their home screen first, they type the code on this tab.</p><button class="btn" data-invite>Send an invite</button>` : `<p style="margin:0">Invites come from the founder. Know someone who belongs here? Tell them.</p>`}</div>` : `<div class="card stack"><div style="font-weight:700">Invite someone</div><p class="note" style="margin:0">${isOwner ? 'Copy the link, then add them as a Contributor from the Share menu so they can open it and rank.' : 'Copy the link and send it. The founder adds new members.'}</p><button class="btn ghost" data-invite>Copy invite</button></div>`}
   </div>`;
 }
 function memberSheet(u) {
@@ -373,6 +380,100 @@ function memberSheet(u) {
    ${c.anthem && spUrl(c.anthem.url) ? `<div class="row" style="margin-top:12px;background:var(--soft);border-radius:14px;padding:10px 12px"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div style="flex:1;min-width:0"><div class="note">On repeat</div><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.anthem.name)} · ${esc(c.anthem.artist)}</div></div><a class="btn sm ghost" href="${esc(spUrl(c.anthem.url))}" target="_blank" rel="noopener" style="text-decoration:none">Play</a></div>` : ''}
    <div style="margin-top:8px">${ps}</div>
    ${u !== me ? `<div class="row" style="margin-top:14px"><button class="btn ${mineR ? '' : 'ghost'}" data-respect="${esc(u)}" style="flex:1">${mineR ? 'Respected' : 'Give respect'} · ${respectCount(u)}</button></div>` : ''}`);
+}
+
+
+/* ---------- live crew (Supabase, standalone site) ---------- */
+const SUPA_URL = 'https://mqyphxpsbhiglpynlebe.supabase.co';
+const SUPA_KEY = 'sb_publishable_SDj5jJS0wMQzsFJkMpOgww_VyE9za54';
+let sb = null, supaOn = false, supaStatus = 'off', crewInfo = null, feed = [], respLog = [], supaChan = null, supaPubTimer = null, supaLastDoc = '';
+function loadScript(src) { return new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = rej; document.head.appendChild(el); }); }
+async function supaInit() {
+  if (!SUPA_URL || !SUPA_KEY) return;
+  supaStatus = 'loading';
+  try {
+    if (!window.supabase) await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
+    sb = window.supabase.createClient(SUPA_URL, SUPA_KEY, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'rnked.auth' } });
+    let { data } = await sb.auth.getSession(), session = data && data.session;
+    if (!session) { const r = await sb.auth.signInAnonymously(); if (r.error) throw r.error; session = r.data.session; }
+    me = session.user.id;
+    const code = new URLSearchParams(location.search).get('join');
+    if (code) { history.replaceState(null, '', redirectUri()); await joinCrew(code); }
+    else await supaLoad();
+  } catch (e) { supaStatus = 'error'; console.warn('RNKED crew offline', e); if (view === 'crew') render(); }
+}
+async function joinCrew(code) {
+  if (!sb) { toast('The crew is offline right now'); return false; }
+  const { error } = await sb.rpc('join_crew', { p_code: String(code).trim() });
+  if (error) { toast(/BAD_CODE/.test(error.message) ? 'That invite code isn’t valid' : 'Couldn’t join right now'); return false; }
+  await supaLoad();
+  supaEvent('join', {});
+  toast('You’re in. Welcome to the crew.');
+  return true;
+}
+async function supaLoad() {
+  const { data, error } = await sb.rpc('crew_info');
+  if (error) throw error;
+  crewInfo = (data && data[0]) || null;
+  supaOn = !!crewInfo; supaStatus = supaOn ? 'on' : 'none';
+  if (supaOn) { isOwner = !!crewInfo.is_owner; await Promise.all([supaMembers(), supaRespects(), supaFeed()]); supaPublish(true); supaSubscribe(); }
+  if (!sheetOpen && state.profile && ['home', 'crew'].includes(view)) render();
+}
+async function supaMembers() { const { data } = await sb.from('crew_members').select('user_id,doc'); const m = {}; for (const r of data || []) if (r.doc && r.doc.name) m[r.user_id] = r.doc; crew = m; }
+async function supaRespects() { const { data } = await sb.from('crew_respects').select('from_id,to_id,created_at'); respLog = data || []; const m = {}; for (const r of respLog) (m[r.from_id] = m[r.from_id] || []).push(r.to_id); respects = m; }
+async function supaFeed() { const { data } = await sb.from('crew_events').select('id,user_id,kind,payload,created_at').order('created_at', { ascending: false }).limit(40); feed = data || []; }
+function liveRefresh() { if (!sheetOpen && state.profile && ['home', 'crew'].includes(view)) render(); }
+function supaSubscribe() {
+  if (supaChan || !crewInfo) return;
+  const f = 'crew_id=eq.' + crewInfo.id;
+  supaChan = sb.channel('crew-' + crewInfo.id)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'crew_members' }, async () => { await supaMembers(); liveRefresh(); })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'crew_respects' }, async () => { await supaRespects(); liveRefresh(); })
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'crew_events', filter: f }, p => { const e = p.new; if (!e || feed.some(x => x.id === e.id)) return; feed.unshift(e); feed = feed.slice(0, 40); if (e.user_id !== me) toast(eventText(e)); liveRefresh(); })
+    .subscribe();
+}
+function supaPublish(force) {
+  if (!supaOn || !state.profile) return;
+  clearTimeout(supaPubTimer);
+  supaPubTimer = setTimeout(async () => {
+    const d = state.crewOn ? crewDoc() : { name: (state.profile.name || 'Member').slice(0, 30), hidden: true };
+    const js = JSON.stringify(d); if (!force && js === supaLastDoc) return;
+    const old = crew[me] && crew[me].score;
+    const { error } = await sb.from('crew_members').update({ doc: d, updated_at: new Date().toISOString() }).eq('user_id', me);
+    if (error) return;
+    supaLastDoc = js;
+    if (old != null && d.score != null && d.score > old) {
+      for (const u of Object.keys(crew).filter(u => u !== me && crew[u].score != null && crew[u].score >= old && crew[u].score < d.score).slice(0, 3)) supaEvent('pass', { over: crew[u].name, over_id: u, score: d.score });
+    }
+    crew[me] = d;
+  }, force ? 0 : 700);
+}
+function supaEvent(kind, payload) {
+  if (!supaOn || !state.profile) return;
+  sb.from('crew_events').insert({ crew_id: crewInfo.id, user_id: me, kind, payload: Object.assign({ name: (state.profile.name || 'Member').slice(0, 30) }, payload) }).then(() => {}, () => {});
+}
+function respectsLeft() { const wk = Date.now() - 7 * 864e5; return Math.max(0, 3 - respLog.filter(r => r.from_id === me && new Date(r.created_at).getTime() > wk).length); }
+function timeAgo(iso) { const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1e3); return s < 60 ? 'Just now' : s < 3600 ? Math.round(s / 60) + 'm ago' : s < 86400 ? Math.round(s / 3600) + 'h ago' : Math.round(s / 86400) + 'd ago'; }
+function eventText(e) {
+  const p = e.payload || {}, n = p.name || 'Someone', pl = PID[p.pillar];
+  if (e.kind === 'join') return `${n} joined the crew`;
+  if (e.kind === 'checkin') return `${n} checked in ${pl ? pl.name.toLowerCase() : ''}${p.pct != null && p.pillar !== 'sleep' ? ' · better than ' + p.pct + '%' : ''}`;
+  if (e.kind === 'tier') return `${n} ascended to ${p.tier}`;
+  if (e.kind === 'pass') return `${n} passed ${p.over_id === me ? 'you' : p.over || 'someone'}`;
+  if (e.kind === 'respect') return `${n} gave respect to ${p.to_id === me ? 'you' : p.to || 'someone'}`;
+  return n;
+}
+function feedHtmlLive(nmax) {
+  return feed.slice(0, nmax).map(e => `<div class="li">${avatar((e.payload || {}).name, 32)}<div style="flex:1"><div style="font-weight:600">${esc(eventText(e))}</div><div class="note">${timeAgo(e.created_at)}</div></div>${e.user_id !== me && crew[e.user_id] ? `<button class="btn sm ${(respects[me] || []).includes(e.user_id) ? '' : 'ghost'}" data-respect="${esc(e.user_id)}" aria-label="Respect ${esc((e.payload || {}).name)}">Respect</button>` : ''}</div>`).join('');
+}
+function crewBoard() { return Object.keys(crew).filter(u => crew[u] && crew[u].score != null).sort((a, b) => crew[b].score - crew[a].score); }
+function vCrewJoin() {
+  const off = supaStatus === 'error' || !SUPA_URL;
+  return `<div class="head"><h1 class="disp" style="font-size:44px;margin:0">Crew</h1><span class="live"><i></i>INVITE-ONLY</span></div>
+  <div class="wrap stack" style="padding-top:6px">
+   <div class="drop"><div class="kick">Founding crew · ${esc((state.profile && state.profile.city) || 'Austin')}</div><div class="dbig" style="font-size:52px">Members only</div><div class="dline">Your equals, ranked side by side, live. You get in with a code from the founder.</div></div>
+   ${off ? `<div class="card"><b>The crew is offline right now.</b><p class="note" style="margin:4px 0 0">Check your connection and reopen RNKED.</p></div>` : `<form id="fCode" class="card stack"><label class="lab" for="cCode">Invite code</label><input id="cCode" required maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="6 letters" style="font-size:26px;text-align:center;letter-spacing:.2em;text-transform:uppercase;font-weight:800"><button class="btn" type="submit">Join the crew</button></form>`}
+  </div>`;
 }
 
 /* ---------- share card ---------- */
@@ -622,7 +723,7 @@ let state = { profile: null, readings: [], moves: {}, moveNames: ['Morning readi
 let db = null, docRef = null, mode = 'local', saving = false, pending = false, saveTimer = null;
 function readLocal() { try { const s = localStorage.getItem(LS); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
 function writeLocal() { try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {} }
-function save() { if (state.profile) noteEvents(); state.updatedAt = Date.now(); writeLocal(); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 500); }
+function save() { if (state.profile) noteEvents(); state.updatedAt = Date.now(); writeLocal(); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 500); if (typeof supaPublish === 'function') supaPublish(); }
 async function flush() {
   if (!docRef) return;
   if (saving) { pending = true; return; }
@@ -664,6 +765,7 @@ async function boot() {
   clearTimeout(timer);
   if (mode === 'cloud') { if (state.profile && !state.joined) state.joined = today(); startCrew(); }
   if ((mcp || standalone) && state.profile) startSoundtrack();
+  if (standalone) supaInit();
   if (!done) { done = true; start(); } else { if (state.profile && view === 'onboard') view = 'home'; render(); }
 }
 
@@ -830,6 +932,16 @@ function dropCard(c, small) {
   </div>`;
 }
 
+function crewCardLive(s) {
+  const board = crewBoard(), i = board.indexOf(me), above = i > 0 ? board[i - 1] : null;
+  const face = above && s != null ? `<button class="row" data-member="${esc(above)}" style="width:100%;margin-top:12px;background:rgba(255,255,255,.05);border:1px solid #42301F;border-radius:16px;padding:12px;color:var(--ink);cursor:pointer;text-align:left">${avatar(crew[above].name, 40)}<span style="flex:1"><span class="kick" style="display:block">Next to catch</span><span style="font-weight:800;font-size:17px">${esc(crew[above].name)}</span><span class="note" style="display:block">${crew[above].score - s === 0 ? 'Level with you' : (crew[above].score - s) + ' point' + (crew[above].score - s === 1 ? '' : 's') + ' ahead'}</span></span><span class="num" style="font-size:34px;font-weight:800">${crew[above].score}</span></button>` : '';
+  return `<div class="card" style="background:linear-gradient(160deg,#2B1810,#1C1512 60%)"><div class="row" style="justify-content:space-between"><span class="kick">${esc(crewInfo.name)} · ${esc(crewInfo.city || '')}</span><span class="live"><i></i>LIVE</span></div>
+    <div class="disp" style="font-size:40px;margin-top:8px">${i >= 0 ? '#' + (i + 1) + ' of ' + board.length : board.length + ' ranked'}</div>
+    ${face}
+    ${feed.length ? `<div style="margin-top:8px">${feedHtmlLive(3)}</div>` : '<p class="note">Nothing yet. Check in and you’ll be the first move the crew sees.</p>'}
+    <button class="btn sm ghost" data-go="crew" style="margin-top:10px">Open the crew</button></div>`;
+}
+
 /* ---------- Now ---------- */
 function vHome() {
   const t = today(), now = scoreAt(t), prev = scoreAt(addDays(t, -7));
@@ -877,10 +989,10 @@ function vHome() {
    ${rival}
    <div class="sec"><h2 class="disp">Your six</h2><span class="note">Better than this % of ${esc(people())}</span></div>
    <div class="six">${six}</div>
-   <div class="card"><div class="kick">Founding crew · ${esc(state.profile.city || 'Austin')}</div>
+   ${supaOn ? crewCardLive(s) : `<div class="card"><div class="kick">Founding crew · ${esc(state.profile.city || 'Austin')}</div>
     <div class="disp" style="font-size:34px;margin-top:8px">Invite-only</div>
-    <p style="margin:6px 0 12px;color:#EADBCB">Pick the people you’d want to be measured against. They become your equals: ranked side by side, same city, same bar.</p>
-    <div class="row" style="gap:8px">${mode === 'cloud' ? '<button class="btn sm ghost" data-go="crew">See the crew</button>' : ''}<button class="btn sm" data-invite>Invite someone</button></div></div>
+    <p style="margin:6px 0 12px;color:#EADBCB">Your equals, ranked side by side, live. Members get in with a code from the founder.</p>
+    <div class="row" style="gap:8px"><button class="btn sm" data-go="crew">I have a code</button></div></div>`}
    ${s != null ? '<button class="btn ghost" id="share">Share my card</button>' : ''}
   </div>`;
 }
@@ -1103,6 +1215,7 @@ document.addEventListener('click', e => {
   if (b.id === 'saveCard') { if (!cardBlob || !downloads) return; downloads.save({ filename: 'rnked-score.png', data: cardBlob }).then(() => toast('Saved'), err => { if (err && err.code !== 'declined') toast('Could not save. Press and hold the image instead.'); }); return; }
   if (d.member) return memberSheet(d.member);
   if (d.respect) { toggleRespect(d.respect).then(() => { if (sheetOpen) memberSheet(d.respect); else render(); }); if (sheetOpen) memberSheet(d.respect); else render(); return; }
+  if (d.invite !== undefined && supaOn) { if (!crewInfo.is_owner || !crewInfo.code) return toast('Invites come from the founder'); const link = redirectUri() + '?join=' + encodeURIComponent(crewInfo.code), txt = 'You’re invited to the RNKED founding crew in ' + (crewInfo.city || 'Austin') + '. See where you rank against people our age, side by side. ' + link + '\nInvite code: ' + crewInfo.code; (navigator.share ? navigator.share({ text: txt }) : navigator.clipboard.writeText(txt).then(() => toast('Invite copied'))).catch(() => {}); return; }
   if (d.invite !== undefined) { const link = standalone ? redirectUri() : INVITE_URL, txt = 'You’re invited to the RNKED founding crew in ' + (state.profile.city || 'Austin') + '. See where you rank against people our age: ' + link; (navigator.share ? navigator.share({ text: txt }) : navigator.clipboard.writeText(txt).then(() => toast('Invite copied'))).catch(() => {}); return; }
   if (d.crewon !== undefined || d.crewtoggle !== undefined) { state.crewOn = d.crewon !== undefined ? true : !state.crewOn; save(); return render(); }
   if (d.pub) { state.publicPillars[d.pub] = state.publicPillars[d.pub] === false; save(); return render(); }
@@ -1164,9 +1277,11 @@ document.addEventListener('submit', e => {
     else { r.v = v1; if (logPillar === 'recovery' && v2) r.hrv = Math.round(v2); }
     const pf = f.querySelector('#lProof'), file = pf && pf.files && pf.files[0];
     state.readings.push(r); save();
+    supaEvent('checkin', { pillar: r.pillar, pct: state.publicPillars[r.pillar] === false || !state.crewOn ? null : pct(r) });
     if (file) uploadProof(file).then(up => { if (up) { r.proofId = up.id; r.proofType = up.type; save(); toast('Proof sent for review'); } });
     ckResult = { id: r.id, prev: prevPct }; ckStep = 'done'; render(); window.scrollTo(0, 0); return;
   }
+  if (f.id === 'fCode') { joinCrew(val('cCode')); return; }
   if (f.id === 'fTest') {
     state.tests.push({ id: uid(), pillar: val('tPillar'), date: val('tDate'), title: val('tTitle').trim().slice(0, 40), target: val('tTarget').trim().slice(0, 20) });
     save(); toast('Retest added'); render(); closeSheet(); return;
