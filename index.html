@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0E1114">
+<title>RNKED</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a private athletic passport — confident, sparse, earned.
+   IDEA: a race bib / scoreboard: one big number you earned this week.
+   PICTURE: the score ring that fills and counts up on open.
+   COLOUR and TYPE: night ink #0E1114, bone #F6F5F1, cobalt #1F4FD8; Barlow Condensed italic + Inter.
+   LAYOUT: one phone column, bottom tabs, dark reveal then light working screens. */
+:root{color-scheme:light dark;--bg:light-dark(#F6F5F1,#0B0E11);--card:light-dark(#FFFFFF,#161B21);--line:light-dark(#E6E3DC,#262C33);--ink:light-dark(#12161A,#F2F3F4);--mute:light-dark(#5A6068,#AEB4BB);--soft:light-dark(#EFECE6,#1F252C);--tint:light-dark(#EEF1FB,#1A2540);--blue:#1F4FD8;--blue2:#4C7BFF;--night:#0E1114;--warn:light-dark(#A0522D,#F2B48C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{max-width:480px;margin:0 auto;min-height:100dvh;position:relative;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.disp{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;text-transform:uppercase;line-height:.9;letter-spacing:.005em}
+.num{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:700;line-height:.95}
+.lab{font-size:13px;font-weight:600;color:var(--mute)}
+.wrap{padding:16px}
+.head{display:flex;justify-content:space-between;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 16px 6px 20px;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;align-items:center;gap:12px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.btn{height:50px;border-radius:25px;border:0;background:var(--blue);color:#fff;font-weight:700;padding:0 20px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn.light{background:#fff;color:#12161A}
+.btn.sm{height:40px;border-radius:20px;padding:0 14px;font-size:14px}
+.btn:focus-visible,.chip:focus-visible,.tab:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}
+.chip{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer;padding:0 10px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:13px;font-weight:600;color:var(--mute)}
+input,select,textarea{height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px;width:100%}
+textarea{height:120px;padding:12px;font-size:13px;font-family:ui-monospace,Menlo,monospace}
+.bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.bar>i{display:block;height:100%;background:var(--blue);border-radius:3px}
+.pill{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:15px;font-size:13px;font-weight:700;background:var(--blue);color:#fff;white-space:nowrap}
+.note{font-size:12px;color:var(--mute);line-height:1.45}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;height:calc(76px + env(safe-area-inset-bottom));padding:6px 12px env(safe-area-inset-bottom);background:light-dark(#fff,#11151A);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:20}
+.tab{border:0;background:none;color:var(--mute);font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
+.tab[aria-current=page]{color:var(--ink);font-weight:700}
+.tab svg{width:24px;height:24px}
+/* reveal */
+.reveal{background:var(--night);color:#fff;min-height:calc(100dvh - 76px - env(safe-area-inset-bottom));display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 22px 22px}
+.ringbox{position:relative;width:min(280px,72vw);aspect-ratio:280/236;align-self:center;margin-top:8px;border:0;background:none;color:#fff;cursor:pointer;padding:0}
+.ringbox svg{position:absolute;inset:0;width:100%;height:auto}
+.ringbox .c{position:absolute;inset:18% 0 auto;display:flex;flex-direction:column;align-items:center}
+.score{font-size:clamp(96px,30vw,128px)}
+.fade{opacity:0;transform:translateY(10px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.on .fade{opacity:1;transform:none}
+.pbars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:20px}
+.pbar{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;color:#D5D8DC;cursor:pointer;padding:0;font-size:10px;font-weight:600}
+.pbar .t{width:100%;height:64px;border-radius:8px;background:#1C2127;position:relative;overflow:hidden}
+.pbar .t i{position:absolute;left:0;right:0;bottom:0;border-radius:8px;background:var(--blue2);height:0;transition:height 1s cubic-bezier(.2,.8,.2,1)}
+.pbar .t.empty{border:1px dashed #3A4048;background:none}
+.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
+.sheetbg.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:50%;bottom:0;width:100%;max-width:480px;max-height:86dvh;overflow-y:auto;background:var(--card);color:var(--ink);border-radius:26px 26px 0 0;padding:10px 18px calc(24px + env(safe-area-inset-bottom));z-index:31;transform:translate(-50%,105%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.sheet.open{transform:translate(-50%,0)}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.li{display:flex;align-items:center;gap:12px;min-height:52px;border-top:1px solid var(--line)}
+.dist{display:flex;align-items:flex-end;gap:3px;height:64px}
+.dist i{flex:1;border-radius:3px 3px 0 0;background:#2B3138}
+.trend{display:flex;align-items:flex-end;gap:8px;height:84px}
+.trend i{flex:1;border-radius:6px;background:var(--soft)}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;font-weight:600;z-index:40;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+.hidden{display:none!important}
+.reveal input,.reveal select{background:#161B21;border-color:#2B3138;color:#fff}
+.beginov{position:fixed;inset:0;z-index:50;background:#0E1114;color:#fff;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:32px;cursor:pointer}
+.stcard{display:flex;align-items:center;gap:12px;background:#161B21;border:1px solid #262C33;border-radius:16px;padding:10px 10px 10px 14px;margin-top:6px;color:#fff}
+.eq{display:flex;align-items:flex-end;gap:3px;height:22px;width:22px;flex:none}.eq i{flex:1;background:#4C7BFF;border-radius:2px;height:30%;animation:eq 1s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:-.4s}.eq i:nth-child(3){animation-delay:-.7s}.eq i:nth-child(4){animation-delay:-.2s}
+@keyframes eq{0%,100%{height:25%}50%{height:100%}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app"><div class="wrap" style="padding-top:40vh;text-align:center"><div class="disp" style="font-size:40px">RNKED</div><p class="note">Loading your passport…</p></div></div>
+<nav class="nav hidden" id="nav" aria-label="Main">
+<button class="tab" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>Score</button>
+<button class="tab" data-go="pillars"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M10 20V5M15 20v-7M20 20V8"/></svg>Pillars</button>
+<button class="tab" data-go="crew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><circle cx="16.5" cy="9" r="3"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M14 14.2a5.5 5.5 0 0 1 7.5 5.8"/></svg>Crew</button>
+<button class="tab" data-go="ascend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 13l6-6 6 6M6 19l6-6 6 6"/></svg>Ascend</button>
+<button class="tab" data-go="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg>Log</button>
+</nav>
+<div class="sheetbg" id="sbg"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Details"></div>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="proofPick" accept="image/*,application/pdf" class="hidden" aria-hidden="true" tabindex="-1">
+
+<script>
+{
+/* ---------- reference data (U.S.) ---------- */
+const REF = {
+  cardio: { src: 'FRIEND registry, treadmill VO₂ max (Kaminsky et al., 2015)', better: 'high', bands: {
+    m: { '20': [[5,29.0],[10,32.1],[25,40.1],[50,48.0],[75,55.2],[90,61.8],[95,66.3]], '30': [[5,27.2],[10,30.2],[25,35.9],[50,42.4],[75,49.2],[90,56.5],[95,59.8]], '40': [[5,24.2],[10,26.8],[25,31.9],[50,37.8],[75,45.0],[90,52.1],[95,55.6]], '50': [[5,20.9],[10,22.8],[25,27.1],[50,32.6],[75,39.7],[90,45.6],[95,50.7]], '60': [[5,17.4],[10,19.8],[25,23.7],[50,28.2],[75,34.5],[90,40.3],[95,43.0]], '70': [[5,16.3],[10,17.1],[25,20.4],[50,24.4],[75,30.4],[90,36.6],[95,39.7]] },
+    f: { '20': [[5,21.7],[10,23.9],[25,30.5],[50,37.6],[75,44.7],[90,51.3],[95,56.0]], '30': [[5,19.0],[10,20.9],[25,25.3],[50,30.2],[75,36.1],[90,41.4],[95,45.8]], '40': [[5,17.0],[10,18.8],[25,22.1],[50,26.7],[75,32.4],[90,38.4],[95,41.7]], '50': [[5,16.0],[10,17.3],[25,19.9],[50,23.4],[75,27.6],[90,32.0],[95,35.9]], '60': [[5,13.4],[10,14.6],[25,17.2],[50,20.0],[75,23.8],[90,27.0],[95,29.4]], '70': [[5,13.1],[10,13.6],[25,15.6],[50,18.3],[75,20.8],[90,23.1],[95,24.1]] } },
+    band: a => String(Math.min(70, Math.max(20, Math.floor(a / 10) * 10))), bandLabel: b => b + '–' + (+b + 9) },
+  strength: { src: 'NHANES 2011–12, combined grip of both hands', better: 'high', bands: {
+    m: { '20': [[20,178.2],[40,200.4],[50,208.1],[60,218.0],[80,241.4]], '30': [[20,184.7],[40,209.5],[50,216.1],[60,224.6],[80,245.3]], '40': [[20,180.0],[40,198.2],[50,207.6],[60,212.4],[80,234.4]], '50': [[20,161.9],[40,188.1],[50,195.0],[60,203.3],[80,220.2]], '60': [[20,152.2],[40,176.5],[50,184.9],[60,191.6],[80,206.0]], '70': [[20,128.7],[40,146.0],[50,155.5],[60,162.1],[80,178.1]] },
+    f: { '20': [[20,112.7],[40,125.9],[50,130.3],[60,135.8],[80,148.4]], '30': [[20,117.9],[40,128.8],[50,135.8],[60,139.6],[80,154.2]], '40': [[20,114.5],[40,125.2],[50,132.9],[60,138.1],[80,154.1]], '50': [[20,106.9],[40,117.7],[50,121.5],[60,128.0],[80,141.7]], '60': [[20,100.3],[40,114.0],[50,117.1],[60,119.7],[80,131.2]], '70': [[20,76.7],[40,88.4],[50,93.0],[60,100.2],[80,113.7]] } },
+    band: a => String(Math.min(70, Math.max(20, Math.floor(a / 10) * 10))), bandLabel: b => b === '70' ? '70+' : b + '–' + (+b + 9) },
+  body: { src: 'NHANES 1999–2004, DXA body fat', better: 'low', bands: {
+    m: { '20': [[5,15.5],[10,17.4],[25,21.2],[50,26.1],[75,30.4],[90,34.6],[95,37.2]], '40': [[5,19.3],[10,21.5],[25,25.2],[50,28.5],[75,32.2],[90,35.5],[95,37.7]], '60': [[5,22.0],[10,24.2],[25,27.3],[50,30.7],[75,34.4],[90,37.7],[95,39.6]], '80': [[5,21.9],[10,24.2],[25,27.3],[50,30.8],[75,33.9],[90,37.3],[95,38.8]] },
+    f: { '20': [[5,25.8],[10,28.4],[25,32.5],[50,37.8],[75,42.9],[90,47.4],[95,49.8]], '40': [[5,28.5],[10,31.8],[25,36.4],[50,41.0],[75,45.1],[90,48.6],[95,50.7]], '60': [[5,32.3],[10,34.9],[25,38.9],[50,42.8],[75,46.2],[90,49.1],[95,50.7]], '80': [[5,29.8],[10,32.7],[25,36.9],[50,41.0],[75,44.4],[90,47.5],[95,48.9]] } },
+    band: a => a >= 80 ? '80' : a >= 60 ? '60' : a >= 40 ? '40' : '20', bandLabel: b => b === '80' ? '80+' : b + '–' + (+b + 19) },
+  recovery: { src: 'NHANES 1999–2008, resting pulse', better: 'low', bands: {
+    m: { '20': [[1,47],[2.5,50],[5,52],[10,55],[25,61],[50,69],[75,76],[90,84],[95,89],[97.5,95],[99,101]], '40': [[1,46],[2.5,49],[5,52],[10,55],[25,61],[50,68],[75,77],[90,85],[95,90],[97.5,95],[99,104]], '60': [[1,45],[2.5,48],[5,50],[10,54],[25,60],[50,67],[75,75],[90,84],[95,91],[97.5,98],[99,102]], '80': [[2.5,48],[5,51],[10,54],[25,61],[50,68],[75,78],[90,86],[95,94]] },
+    f: { '20': [[1,52],[2.5,55],[5,57],[10,60],[25,66],[50,74],[75,82],[90,89],[95,95],[97.5,99],[99,104]], '40': [[1,51],[2.5,53],[5,56],[10,59],[25,64],[50,71],[75,79],[90,86],[95,92],[97.5,97],[99,101]], '60': [[1,52],[2.5,54],[5,56],[10,59],[25,64],[50,70],[75,78],[90,86],[95,92],[97.5,96],[99,102]], '80': [[2.5,53],[5,56],[10,59],[25,64],[50,71],[75,77],[90,85],[95,93]] } },
+    band: a => a >= 80 ? '80' : a >= 60 ? '60' : a >= 40 ? '40' : '20', bandLabel: b => b === '80' ? '80+' : b + '–' + (+b + 19) },
+  perform: { src: '2024 U.S. 5K race finishers, about 2.2 million results', better: 'low', bands: {
+    m: { '19': [[5,1094],[10,1209],[25,1419],[50,1681],[75,2067]], '23': [[5,1094],[10,1209],[25,1514],[50,1781],[75,2161]], '30': [[5,1219],[10,1333],[25,1545],[50,1832],[75,2259]], '40': [[5,1274],[10,1385],[25,1603],[50,1909],[75,2366]], '50': [[5,1340],[10,1451],[25,1667],[50,1984],[75,2513]], '60': [[5,1419],[10,1528],[25,1761],[50,2123],[75,2748]], '70': [[5,1576],[10,1686],[25,1950],[50,2378],[75,2935]] },
+    f: { '19': [[5,1438],[10,1564],[25,1781],[50,2069],[75,2516]], '23': [[5,1438],[10,1564],[25,1831],[50,2126],[75,2566]], '30': [[5,1496],[10,1627],[25,1865],[50,2194],[75,2677]], '40': [[5,1544],[10,1673],[25,1923],[50,2291],[75,2822]], '50': [[5,1631],[10,1762],[25,2028],[50,2465],[75,3035]], '60': [[5,1706],[10,1848],[25,2161],[50,2668],[75,3157]], '70': [[5,1907],[10,2084],[25,2425],[50,2876],[75,3252]] } },
+    band: a => a >= 70 ? '70' : a >= 60 ? '60' : a >= 50 ? '50' : a >= 40 ? '40' : a >= 30 ? '30' : a >= 23 ? '23' : '19',
+    bandLabel: b => ({ '19': '19–22', '23': '23–29', '70': '70–79' })[b] || (b + '–' + (+b + 9)) },
+  sleep: { src: 'RNKED sleep rule: 7½–8½ hours scores highest. Not a national percentile.', rule: true }
+};
+const SLEEP_RULE = [[4,5],[5,15],[6,40],[7,75],[7.5,92],[8,95],[8.5,95],[9,85],[10,60],[11,40],[12,25]];
+
+const PILLARS = [
+  { id: 'cardio', name: 'Cardio', short: 'Cardio', metric: 'VO₂ max', unit: 'mL/kg/min', sources: ['Watch estimate', 'Lab test'] },
+  { id: 'strength', name: 'Strength', short: 'Str', metric: 'Grip strength', unit: 'kg, both hands', sources: ['Dynamometer'] },
+  { id: 'body', name: 'Body comp', short: 'Body', metric: 'Body fat', unit: '% body fat', sources: ['DEXA scan', 'Smart scale', 'Other'] },
+  { id: 'recovery', name: 'Recovery', short: 'Recov', metric: 'Resting HR', unit: 'bpm', sources: ['Watch', 'Manual pulse'] },
+  { id: 'sleep', name: 'Sleep', short: 'Sleep', metric: 'Sleep', unit: 'avg per night', sources: ['Watch', 'Estimate'] },
+  { id: 'perform', name: 'Performance', short: 'Perf', metric: '5K', unit: 'finish time', sources: ['Official race result', 'Watch', 'Self-reported'] }
+];
+const PID = Object.fromEntries(PILLARS.map(p => [p.id, p]));
+const TIERS = [['Initiate', 0], ['Contender', 60], ['Athlete', 70], ['Elite', 80], ['Apex', 90]];
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const pad = n => String(n).padStart(2, '0');
+const dkey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const today = () => dkey(new Date());
+const addDays = (k, n) => { const d = new Date(k + 'T12:00:00'); d.setDate(d.getDate() + n); return dkey(d); };
+const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5);
+const fmtDate = k => new Date(k + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+const mmss = s => Math.floor(s / 60) + ':' + pad(Math.round(s % 60));
+const hm = h => Math.floor(h) + 'h ' + pad(Math.round((h % 1) * 60)) + 'm';
+const uid = () => Math.random().toString(36).slice(2, 10);
+const ICON = { up: '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 4l9 14H3z"/></svg>', down: '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20L3 6h18z"/></svg>' };
+
+function interp(v, pts) {
+  const s = pts.map(([p, x]) => [p, x]).sort((a, b) => a[1] - b[1]);
+  let p;
+  if (v <= s[0][1]) { const [p0, x0] = s[0], [p1, x1] = s[1]; p = p0 + (v - x0) * (p1 - p0) / (x1 - x0); }
+  else if (v >= s[s.length - 1][1]) { const [p0, x0] = s[s.length - 2], [p1, x1] = s[s.length - 1]; p = p1 + (v - x1) * (p1 - p0) / (x1 - x0); }
+  else { for (let i = 0; i < s.length - 1; i++) { const [p0, x0] = s[i], [p1, x1] = s[i + 1]; if (v >= x0 && v <= x1) { p = p0 + (v - x0) * (p1 - p0) / (x1 - x0); break; } } }
+  return p;
+}
+function age() { return state.profile ? new Date().getFullYear() - (+state.profile.birthYear) : 32; }
+function sexKey() { return state.profile && state.profile.sex === 'f' ? 'f' : 'm'; }
+function rawValue(r) { return r.pillar === 'strength' ? ((+r.r || 0) + (+r.l || 0)) * 2.20462 : +r.v; }
+function pct(r) {
+  if (!r) return null;
+  if (r.pillar === 'sleep') return Math.round(Math.max(1, Math.min(99, interp(+r.v, SLEEP_RULE.map(([h, sc]) => [sc, h])))));
+  const ref = REF[r.pillar], band = ref.band(age()), pts = ref.bands[sexKey()][band];
+  let p = interp(rawValue(r), pts);
+  if (ref.better === 'low') p = 100 - p;
+  return Math.round(Math.max(1, Math.min(99, p)));
+}
+function groupLabel(pid) {
+  if (pid === 'sleep') return 'RNKED sleep rule';
+  const ref = REF[pid], b = ref.band(age());
+  return (sexKey() === 'f' ? 'Women ' : 'Men ') + ref.bandLabel(b) + (pid === 'perform' ? ', U.S. 5K finishers' : ', U.S.');
+}
+function fmtVal(r) {
+  if (!r) return '—';
+  if (r.pillar === 'perform') return mmss(+r.v);
+  if (r.pillar === 'sleep') return hm(+r.v);
+  if (r.pillar === 'strength') return String(Math.round((+r.r || 0) + (+r.l || 0)));
+  return String(+r.v);
+}
+function latest(pid, asOf) {
+  const rs = state.readings.filter(r => r.pillar === pid && r.date <= (asOf || '9999')).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : (b.ts || 0) - (a.ts || 0));
+  return rs[0] || null;
+}
+function scoreAt(asOf) {
+  const ps = PILLARS.map(p => pct(latest(p.id, asOf))).filter(v => v != null);
+  if (ps.length < 3) return { score: null, n: ps.length };
+  return { score: Math.round(ps.reduce((a, b) => a + b, 0) / ps.length), n: ps.length };
+}
+function tierOf(s) { let t = TIERS[0]; for (const x of TIERS) if (s >= x[1]) t = x; return t; }
+function nextTier(s) { return TIERS.find(x => x[1] > s) || null; }
+
+
+/* ---------- trust & verification ---------- */
+const TRUST = {
+  verified: { label: 'Verified', color: 'var(--blue)', icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>' },
+  pending: { label: 'Proof in review', color: 'var(--warn)', icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' },
+  device: { label: 'Device', color: 'var(--mute)', icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6V3h6v3M9 18v3h6v-3"/></svg>' },
+  self: { label: 'Self-reported', color: 'var(--mute)', icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>' }
+};
+const vkey = (u, rid) => (String(u) + '~' + String(rid)).replace(/[^A-Za-z0-9_\-.~:@+]/g, '_').slice(0, 190);
+let me = null, isOwner = false, assets = null, downloads = null;
+let crew = {}, respects = {}, verifs = {}, proofsAll = {};
+function trustOf(r) {
+  if (!r) return null;
+  const v = verifs[vkey(me, r.id)];
+  if (v && v.status === 'verified') return 'verified';
+  if (r.proofId && !(v && v.status === 'rejected')) return 'pending';
+  if (/watch/i.test(r.source || '')) return 'device';
+  return 'self';
+}
+function badge(t, small) {
+  if (!t) return '';
+  const x = TRUST[t];
+  return `<span style="display:inline-flex;align-items:center;gap:4px;color:${x.color};font-size:${small ? 11 : 12}px;font-weight:700;white-space:nowrap">${x.icon}${x.label}</span>`;
+}
+function verifiedCount() { return PILLARS.filter(p => trustOf(latest(p.id)) === 'verified').length; }
+function claimed(score, vc) {
+  if (score == null) return null;
+  const cap = vc >= 3 ? 90 : vc >= 2 ? 80 : 70;
+  const t = tierOf(Math.min(score, cap === 90 ? 100 : cap + 9));
+  return t;
+}
+function claimNote(score, vc) {
+  if (score == null) return '';
+  const real = tierOf(score), got = claimed(score, vc);
+  if (real[0] === got[0]) return '';
+  const need = real[0] === 'Apex' ? 3 : 2;
+  return `Verify ${need - vc} more pillar${need - vc === 1 ? '' : 's'} to claim ${real[0]}`;
+}
+
+/* ---------- crew sync ---------- */
+let crewRef = null, crewSaving = false, crewPending = false, crewLast = '', proofRef = null, proofLast = '';
+function crewDoc() {
+  const t = today(), s = scoreAt(t), prev = scoreAt(addDays(t, -7)), vc = verifiedCount();
+  const pillars = {};
+  for (const p of PILLARS) {
+    const r = latest(p.id);
+    if (!r || state.publicPillars[p.id] === false) continue;
+    pillars[p.id] = { pct: pct(r), val: fmtVal(r), trust: trustOf(r), date: r.date };
+  }
+  const ct = claimed(s.score, vc);
+  return { name: (state.profile.name || 'Member').slice(0, 30), city: state.profile.city || '', twin: state.profile.twin || '', group: (sexKey() === 'f' ? 'Women ' : 'Men ') + REF.cardio.bandLabel(REF.cardio.band(age())),
+    score: s.score, delta: s.score != null && prev.score != null ? s.score - prev.score : null, tier: ct ? ct[0] : null, vcount: vc, pillars, events: state.events.slice(-12), joined: state.joined || today(), anthem: state.shareSound && todaysTrack() ? todaysTrack() : null };
+}
+function proofDoc() {
+  const items = state.readings.filter(r => r.proofId && trustOf(r) === 'pending').map(r => ({ rid: r.id, pillar: r.pillar, asset: r.proofId, kind: r.proofType || '', val: fmtVal(r), date: r.date, source: r.source || '', name: (state.profile.name || '').slice(0, 30) }));
+  return { uid: me, items };
+}
+async function publishCrew() {
+  if (!db || !me || !state.profile) return;
+  if (crewSaving) { crewPending = true; return; }
+  crewSaving = true;
+  try {
+    if (state.crewOn) {
+      const d = crewDoc(), js = JSON.stringify(d);
+      if (js !== crewLast) { await crewRef.set(JSON.parse(js)); crewLast = js; }
+    } else if (crewLast !== 'off') { await crewRef.delete(); crewLast = 'off'; }
+    const pd = proofDoc(), pjs = JSON.stringify(pd);
+    if (pjs !== proofLast) { await proofRef.set(pd); proofLast = pjs; }
+  } catch (e) { /* refused writes leave the board read-only for this visit */ }
+  crewSaving = false;
+  if (crewPending) { crewPending = false; publishCrew(); }
+}
+function noteEvents() {
+  const s = scoreAt(today()).score, ct = claimed(s, verifiedCount());
+  let changed = false;
+  if (ct && state.lastTier !== ct[0]) {
+    const order = TIERS.map(x => x[0]);
+    if (state.lastTier && order.indexOf(ct[0]) > order.indexOf(state.lastTier)) { state.events.push({ t: 'tier', tier: ct[0], at: Date.now() }); toast('You ascended to ' + ct[0]); }
+    state.lastTier = ct[0]; changed = true;
+  }
+  for (const r of state.readings) {
+    if (trustOf(r) === 'verified' && !state.seenVerified.includes(r.id)) { state.seenVerified.push(r.id); state.events.push({ t: 'verified', pillar: r.pillar, at: Date.now() }); changed = true; }
+  }
+  state.events = state.events.slice(-12);
+  return changed;
+}
+function startCrew() {
+  if (!db || !me) return;
+  crewRef = db.doc('crew/' + me);
+  proofRef = db.doc('proofs/' + me);
+  db.collection('crew').onSnapshot(snap => { const m = {}; snap.docs.forEach(d => { m[d.id] = d.data(); }); crew = m; if (view === 'crew' && !sheetOpen) render(); }, () => {});
+  db.collection('respects').onSnapshot(snap => { const m = {}; snap.docs.forEach(d => { const x = d.data(); m[d.id] = Array.isArray(x.to) ? x.to.map(String) : []; }); respects = m; if (view === 'crew' && !sheetOpen) render(); }, () => {});
+  const vq = isOwner ? db.collection('verifications') : db.collection('verifications').where('uid', '==', me);
+  vq.onSnapshot(snap => { const m = {}; snap.docs.forEach(d => { m[d.id] = d.data(); }); verifs = m; if (noteEvents()) save(); else publishCrew(); if (!sheetOpen && ['home', 'pillars', 'crew', 'ascend'].includes(view)) render(); }, () => {});
+  if (isOwner) db.collection('proofs').onSnapshot(snap => { const m = {}; snap.docs.forEach(d => { m[d.id] = d.data(); }); proofsAll = m; if (view === 'settings') render(); }, () => {});
+}
+function respectCount(u) { let n = 0; for (const k in respects) if (k !== u && respects[k].includes(u)) n++; return n; }
+async function toggleRespect(u) {
+  if (!db || !me || u === me) return;
+  const mine = (respects[me] || []).slice(), i = mine.indexOf(u);
+  if (i >= 0) mine.splice(i, 1); else mine.push(u);
+  respects[me] = mine;
+  try { await db.doc('respects/' + me).set({ to: mine.slice(-200) }); } catch (e) { toast('Could not save that respect'); }
+}
+
+/* ---------- crew view ---------- */
+const INVITE_URL = 'https://claude.ai/artifact/KwEZpNFWvMgV8JYnZRuCDA';
+function avatar(name, size) { const n = String(name || '?').trim(); return `<span aria-hidden="true" style="width:${size}px;height:${size}px;border-radius:${size / 2}px;background:#3A4048;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:${Math.round(size * .4)}px;flex:none">${esc(n.charAt(0).toUpperCase())}</span>`; }
+function vCrew() {
+  if (mode !== 'cloud') return `<div class="head"><h1 class="disp" style="font-size:40px;margin:0">Crew</h1></div><div class="wrap"><div class="card stack" style="text-align:center"><div class="disp" style="font-size:28px">Sign in to join</div><p class="note" style="margin:0">Open RNKED while signed in to Claude to see the founding crew.</p></div></div>`;
+  const ids = Object.keys(crew).filter(u => crew[u] && crew[u].score != null);
+  const ranked = ids.sort((a, b) => (crew[b].score - crew[a].score) || ((crew[b].vcount || 0) - (crew[a].vcount || 0)));
+  const mine = crew[me], myScore = scoreAt(today()).score;
+  const equals = myScore == null ? [] : ranked.filter(u => u !== me && Math.abs(crew[u].score - myScore) <= 3);
+  const row = (u, i) => { const c = crew[u], d = c.delta; return `<button class="li" data-member="${esc(u)}" style="width:100%;border-left:0;border-right:0;border-bottom:0;background:${u === me ? 'var(--tint)' : 'none'};cursor:pointer;text-align:left;padding:0 16px;margin:0 -16px;width:calc(100% + 32px);min-height:60px">
+    <span class="num" style="width:24px;font-size:18px;color:var(--mute)">${i + 1}</span>${avatar(c.name, 34)}
+    <span style="flex:1"><span style="display:block;font-weight:700">${esc(u === me ? c.name + ' (you)' : c.name)}</span><span class="note">${esc(c.tier || '')}${c.vcount ? ' · ' + c.vcount + ' verified' : ''}${respectCount(u) ? ' · ' + respectCount(u) + ' respect' : ''}</span></span>
+    <span style="font-size:12px;font-weight:700;color:${d > 0 ? 'var(--blue)' : 'var(--mute)'};width:34px;text-align:right">${d == null || d === 0 ? '—' : (d > 0 ? '+' : '−') + Math.abs(d)}</span>
+    <span class="num" style="font-size:24px;font-weight:800;width:36px;text-align:right">${c.score}</span></button>`; };
+  const feed = [];
+  for (const u of ids) for (const ev of (crew[u].events || [])) feed.push({ u, ev });
+  feed.sort((a, b) => b.ev.at - a.ev.at);
+  const feedHtml = feed.slice(0, 8).map(({ u, ev }) => { const c = crew[u], when = Math.max(0, Math.round((Date.now() - ev.at) / 36e5)); const txt = ev.t === 'tier' ? `ascended to ${esc(ev.tier)}` : `verified ${esc((PID[ev.pillar] || {}).name || 'a pillar')}`; return `<div class="li">${avatar(c.name, 32)}<div style="flex:1"><div><b>${esc(c.name)}</b> ${txt}</div><div class="note">${when < 1 ? 'Just now' : when < 24 ? when + 'h ago' : Math.round(when / 24) + 'd ago'}</div></div>${u !== me ? `<button class="btn sm ${(respects[me] || []).includes(u) ? '' : 'ghost'}" data-respect="${esc(u)}">Respect</button>` : ''}</div>`; }).join('');
+  return `<div class="head"><h1 class="disp" style="font-size:40px;margin:0">Crew</h1><span class="note">${ids.length} of 20 founding spots</span></div>
+  <div class="wrap stack" style="padding-top:6px">
+   ${!state.crewOn ? `<div class="card stack"><div style="font-weight:700">You’re hidden from the board</div><p class="note" style="margin:0">Turn on crew visibility to rank with everyone else.</p><button class="btn" data-crewon>Join the board</button></div>` : ''}
+   ${equals.length ? `<div style="background:var(--night);color:#fff;border-radius:20px;padding:16px"><div style="font-size:12px;font-weight:600;color:#AEB4BB">Your equals · within 3 points</div>${equals.map(u => `<button class="row" data-member="${esc(u)}" style="width:100%;margin-top:10px;background:#161B21;border:1px solid #262C33;border-radius:14px;padding:10px 12px;color:#fff;cursor:pointer;text-align:left">${avatar(crew[u].name, 34)}<span style="flex:1"><span style="display:block;font-weight:700">${esc(crew[u].name)}</span><span style="font-size:12px;color:#AEB4BB">${esc(crew[u].tier || '')} · ${crew[u].score - myScore === 0 ? 'level with you' : (crew[u].score > myScore ? '+' : '−') + Math.abs(crew[u].score - myScore) + ' vs you'}</span></span><span class="num" style="font-size:26px;font-weight:800">${crew[u].score}</span></button>`).join('')}</div>` : ''}
+   <div class="card" style="padding-bottom:4px"><div class="row" style="justify-content:space-between;margin-bottom:4px"><span class="lab">The board</span><span class="note">Score · this week</span></div>${ranked.length ? ranked.map(row).join('') : '<p class="note">No one has ranked yet. You could be first.</p>'}</div>
+   ${feedHtml ? `<div class="card"><span class="lab">Moves</span>${feedHtml}</div>` : ''}
+   <div class="card stack"><div style="font-weight:700">Invite someone</div><p class="note" style="margin:0">${isOwner ? 'Copy the link, then add them as a Contributor from the Share menu so they can open it and rank.' : 'Copy the link and send it. The founder adds new members.'}</p><button class="btn ghost" data-invite>Copy invite</button></div>
+  </div>`;
+}
+function memberSheet(u) {
+  const c = crew[u]; if (!c) return;
+  const ps = PILLARS.map(p => { const x = (c.pillars || {})[p.id]; return `<div class="li"><div style="width:110px"><div style="font-weight:700;font-size:14px">${p.name}</div><div class="note">${x ? esc(p.metric + ' ' + x.val) : 'Private or not logged'}</div></div><div style="flex:1">${x ? badge(x.trust, true) : ''}</div><span class="num" style="font-size:22px">${x ? (p.id === 'sleep' ? x.pct : 'Top ' + Math.max(1, 100 - x.pct) + '%') : '—'}</span></div>`; }).join('');
+  const mineR = (respects[me] || []).includes(u), myScore = scoreAt(today()).score;
+  openSheet(`<div class="row" style="justify-content:space-between">${avatar(c.name, 44)}<div style="flex:1"><div class="disp" style="font-size:30px">${esc(c.name)}</div><div class="note">${esc(c.city || '')}${c.twin ? ' · Twin City ' + esc(c.twin) : ''} · ${esc(c.group || '')}</div></div><button class="btn sm ghost" data-close>Close</button></div>
+   <div class="row" style="margin-top:14px;gap:16px"><span class="num" style="font-size:56px;font-weight:800">${c.score}</span><div><div class="disp" style="font-size:26px">${esc(c.tier || '')}</div><div class="note">${c.vcount || 0} verified pillar${c.vcount === 1 ? '' : 's'}${myScore != null && u !== me ? ' · ' + (Math.abs(c.score - myScore) <= 3 ? 'your equal' : (c.score > myScore ? '+' : '−') + Math.abs(c.score - myScore) + ' vs you') : ''}</div></div></div>
+   ${c.anthem && spUrl(c.anthem.url) ? `<div class="row" style="margin-top:12px;background:var(--soft);border-radius:14px;padding:10px 12px"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div style="flex:1;min-width:0"><div class="note">On repeat</div><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.anthem.name)} · ${esc(c.anthem.artist)}</div></div><a class="btn sm ghost" href="${esc(spUrl(c.anthem.url))}" target="_blank" rel="noopener" style="text-decoration:none">Play</a></div>` : ''}
+   <div style="margin-top:8px">${ps}</div>
+   ${u !== me ? `<div class="row" style="margin-top:14px"><button class="btn ${mineR ? '' : 'ghost'}" data-respect="${esc(u)}" style="flex:1">${mineR ? 'Respected' : 'Give respect'} · ${respectCount(u)}</button></div>` : ''}`);
+}
+
+/* ---------- share card ---------- */
+let cardBlob = null, cardUrl = null;
+async function drawCard() {
+  try { await Promise.all([document.fonts.load('italic 800 100px "Barlow Condensed"'), document.fonts.load('600 40px Inter'), document.fonts.load('700 40px Inter')]); } catch (e) {}
+  const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+  const t = today(), s = scoreAt(t), prev = scoreAt(addDays(t, -7)), vc = verifiedCount(), ct = claimed(s.score, vc);
+  const BC = '"Barlow Condensed", Impact, sans-serif', IN = 'Inter, system-ui, sans-serif';
+  g.fillStyle = '#0E1114'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#fff'; g.font = `italic 800 64px ${BC}`; g.textBaseline = 'alphabetic'; g.fillText('RNKED', 80, 150);
+  g.fillStyle = '#AEB4BB'; g.font = `600 30px ${IN}`; g.textAlign = 'right'; g.fillText(((state.profile.city || 'Austin') + ' · founding crew').toUpperCase(), W - 80, 146); g.textAlign = 'left';
+  const cx = 540, cy = 690, R = 320;
+  g.lineCap = 'round'; g.lineWidth = 36;
+  g.strokeStyle = '#232931'; g.beginPath(); g.arc(cx, cy, R, Math.PI * .75, Math.PI * 2.25); g.stroke();
+  g.strokeStyle = '#4C7BFF'; g.beginPath(); g.arc(cx, cy, R, Math.PI * .75, Math.PI * .75 + Math.PI * 1.5 * (s.score || 0) / 100); g.stroke();
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = `italic 800 340px ${BC}`; g.fillText(String(s.score), cx, cy + 110);
+  const d = s.score != null && prev.score != null ? s.score - prev.score : null;
+  if (d) { const txt = (d > 0 ? '▲ ' : '▼ ') + Math.abs(d) + ' THIS WEEK'; g.font = `700 34px ${IN}`; const w = g.measureText(txt).width + 56; g.fillStyle = '#1F4FD8'; roundRect(g, cx - w / 2, cy + 160, w, 64, 32); g.fill(); g.fillStyle = '#fff'; g.fillText(txt, cx, cy + 204); }
+  g.font = `italic 800 150px ${BC}`; g.fillStyle = '#fff'; g.fillText((ct ? ct[0] : 'Unranked').toUpperCase(), cx, 1190);
+  const best = PILLARS.map(p => ({ p, r: latest(p.id) })).filter(x => x.r && state.publicPillars[x.p.id] !== false && x.p.id !== 'sleep').map(x => ({ ...x, v: pct(x.r), tr: trustOf(x.r) })).sort((a, b) => (b.tr === 'verified') - (a.tr === 'verified') || b.v - a.v)[0];
+  if (best) { g.font = `600 40px ${IN}`; g.fillStyle = '#D5D8DC'; g.fillText(`Top ${Math.max(1, 100 - best.v)}% ${best.p.metric} · ${groupLabel(best.p.id).replace(', U.S. 5K finishers', '').replace(', U.S.', '')}`, cx, 1268); if (best.tr === 'verified') { g.fillStyle = '#8FB0FF'; g.font = `700 34px ${IN}`; g.fillText('✓ VERIFIED', cx, 1322); } }
+  g.textAlign = 'left';
+  const rows = PILLARS.filter(p => latest(p.id) && state.publicPillars[p.id] !== false);
+  let y = 1410;
+  for (const p of rows.slice(0, 6)) {
+    const r = latest(p.id), v = pct(r), tr = trustOf(r);
+    g.fillStyle = '#fff'; g.font = `700 34px ${IN}`; g.fillText(p.name, 80, y + 12);
+    g.fillStyle = '#232931'; roundRect(g, 380, y - 10, 480, 16, 8); g.fill();
+    g.fillStyle = tr === 'verified' ? '#4C7BFF' : '#6B7078'; roundRect(g, 380, y - 10, 480 * v / 100, 16, 8); g.fill();
+    g.fillStyle = '#fff'; g.font = `italic 700 48px ${BC}`; g.textAlign = 'right'; g.fillText(String(v), W - 120, y + 16);
+    g.fillStyle = tr === 'verified' ? '#8FB0FF' : '#3A4048'; g.font = `700 34px ${IN}`; g.fillText(tr === 'verified' ? '✓' : '·', W - 80, y + 14); g.textAlign = 'left';
+    y += 64;
+  }
+  const tt = state.shareSound ? todaysTrack() : null;
+  if (tt) { g.fillStyle = '#8FB0FF'; g.font = `600 30px ${IN}`; g.textAlign = 'left'; const line = '♪ ' + tt.name + (tt.artist ? ' · ' + tt.artist : ''); g.fillText(line.length > 52 ? line.slice(0, 51) + '…' : line, 80, H - 140); }
+  g.fillStyle = '#AEB4BB'; g.font = `600 30px ${IN}`; g.textAlign = 'left'; g.fillText((state.profile.name || '') + (state.profile.twin ? ' · Twin City ' + state.profile.twin : ''), 80, H - 90);
+  g.textAlign = 'right'; g.fillText('Percentiles vs U.S. reference data', W - 80, H - 90);
+  return new Promise(res => cv.toBlob(b => res(b), 'image/png'));
+}
+function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+async function shareSheet() {
+  openSheet(`<div class="row" style="justify-content:space-between"><h2 class="disp" style="font-size:30px;margin:0">Your card</h2><button class="btn sm ghost" data-close>Close</button></div><p class="note">Making your card…</p>`);
+  cardBlob = await drawCard();
+  if (cardUrl) URL.revokeObjectURL(cardUrl);
+  cardUrl = URL.createObjectURL(cardBlob);
+  const vc = verifiedCount();
+  openSheet(`<div class="row" style="justify-content:space-between"><h2 class="disp" style="font-size:30px;margin:0">Your card</h2><button class="btn sm ghost" data-close>Close</button></div>
+   <img src="${cardUrl}" alt="Your RNKED score card" style="display:block;width:min(100%,300px);margin:12px auto;border-radius:16px;border:1px solid var(--line)">
+   ${vc < 2 ? `<p class="note" style="text-align:center">Verified pillars show a check. Add proof to a reading to earn one.</p>` : ''}
+   <div class="stack" style="gap:8px">${downloads ? '<button class="btn" id="saveCard">Save image</button>' : '<p class="note" style="text-align:center">Press and hold the image to save it.</p>'}</div>
+   <p class="note" style="text-align:center">Pillars you keep private stay off the card.</p>`);
+}
+
+
+/* ---------- soundtrack (Spotify) ---------- */
+let mcp = null, stStatus = 'idle', stUnwatch = null;
+const SP = 'Spotify';
+function spUrl(x) {
+  if (typeof x !== 'string') return null;
+  let m = x.match(/^spotify:track:([A-Za-z0-9]{10,40})$/); if (m) return 'https://open.spotify.com/track/' + m[1];
+  m = x.match(/^https:\/\/open\.spotify\.com\/(?:[a-z-]+\/)?track\/([A-Za-z0-9]{10,40})/); if (m) return 'https://open.spotify.com/track/' + m[1];
+  return null;
+}
+function artistOf(o) {
+  const a = o.creators || o.artists || o.artist || o.artist_names || o.artistNames || o.subtitle || o.byline;
+  if (typeof a === 'string') return a;
+  if (Array.isArray(a)) return a.map(x => typeof x === 'string' ? x : (x && x.name) || '').filter(Boolean).join(', ');
+  if (a && a.name) return a.name;
+  return '';
+}
+function parseTracks(payload) {
+  const out = [], seen = new Set();
+  const visit = (o, depth) => {
+    if (!o || depth > 8) return;
+    if (Array.isArray(o)) { o.forEach(x => visit(x, depth + 1)); return; }
+    if (typeof o !== 'object') return;
+    const type = String(o.type || o.entity_type || o.kind || '').toLowerCase();
+    let url = spUrl(o.uri);
+    const isTrackUri = !!url;
+    for (const k of ['url', 'link', 'spotify_url', 'external_url', 'deep_link', 'href', 'share_url']) { url = url || spUrl(o[k]); }
+    if (!url && o.external_urls) url = spUrl(o.external_urls.spotify);
+    const name = o.name || o.title || o.track_name;
+    const label = String((o.display && o.display.type_label) || '').toLowerCase();
+    const okType = isTrackUri || !type || type.includes('track') || type.includes('song') || label === 'song';
+    if (url && name && okType && !seen.has(url)) {
+      seen.add(url); out.push({ name: String(name).slice(0, 80), artist: artistOf(o).slice(0, 80), url });
+    }
+    for (const k in o) if (o[k] && typeof o[k] === 'object') visit(o[k], depth + 1);
+  };
+  let p = payload;
+  if (typeof p === 'string') { try { p = JSON.parse(p); } catch (e) {} }
+  if (typeof p === 'string') {
+    const re = /\[([^\]]{1,120})\]\((https:\/\/open\.spotify\.com\/track\/[A-Za-z0-9]{10,40})[^)]*\)/g; let m;
+    while ((m = re.exec(p))) { const u = spUrl(m[2]); if (u && !seen.has(u)) { seen.add(u); const parts = m[1].split(/\s[–—-]\s| by /); out.push({ name: parts[0].trim(), artist: (parts[1] || '').trim(), url: u }); } }
+  } else visit(p, 0);
+  return out.slice(0, 10);
+}
+function todaysTrack() {
+  const st = state.soundtrack; if (!st || !st.tracks || !st.tracks.length) return null;
+  const n = Math.min(5, st.tracks.length), day = Math.floor(new Date(today() + 'T12:00:00') / 864e5);
+  return st.tracks[(day + (st.skip || 0)) % n];
+}
+function onSoundtrack(result) {
+  const tracks = parseTracks(result && result.payload !== undefined ? result.payload : result);
+  if (tracks.length) {
+    const prev = JSON.stringify((state.soundtrack || {}).tracks || []);
+    state.soundtrack = { tracks, at: Date.now(), skip: (state.soundtrack || {}).skip || 0 };
+    stStatus = 'ok';
+    if (JSON.stringify(tracks) !== prev) save();
+  } else stStatus = 'empty';
+  if (view === 'home' && !sheetOpen) refreshSoundtrackCard();
+}
+function onSoundtrackError(err) {
+  const c = err && err.code;
+  stStatus = c === 'server_not_connected' || c === 'selection_required' ? 'add' : c === 'needs_reauth' ? 'reauth' : c === 'approval_required' || c === 'not_in_manifest' || c === 'consent_required' ? 'allow' : c === 'not_granted' || c === 'capability_disabled' || c === 'capability_removed' ? 'off' : 'error';
+  if (c === 'needs_reauth' || c === 'server_not_connected' || c === 'not_in_manifest') { /* access gone: keep cached tracks but mark status */ }
+  if (view === 'home' && !sheetOpen) refreshSoundtrackCard();
+}
+const ST_INPUT = { prompt: 'my most played tracks in the last 4 weeks', language: 'en-US', limit: 10 };
+function startSoundtrack() {
+  if (standalone) { if (state.soundOn !== false) spInit(); return; }
+  if (!mcp || stUnwatch || state.soundOn === false) return;
+  stStatus = 'loading';
+  stUnwatch = mcp.watchTool(SP, 'search', ST_INPUT, ev => { if (ev.type === 'data') onSoundtrack(ev.result); else onSoundtrackError(ev.error); }, { cache: { staleTime: 6 * 36e5, gcTime: 7 * 864e5 } });
+}
+async function connectSoundtrack() {
+  if (standalone) return spLogin();
+  if (!mcp) return;
+  stStatus = 'loading'; refreshSoundtrackCard();
+  try { const r = await mcp.callTool(SP, 'search', ST_INPUT, { cache: { staleTime: 6 * 36e5, gcTime: 7 * 864e5, refresh: true } }); onSoundtrack(r); }
+  catch (e) { onSoundtrackError(e); }
+}
+function soundtrackCard() {
+  if (state.soundOn === false) return '';
+  const t = todaysTrack();
+  const eq = `<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`;
+  if (t) return `<div class="stcard">${eq}<div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:600;color:#8FB0FF">On repeat · today’s track</div><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.name)}</div><div style="font-size:12px;color:#AEB4BB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.artist)}</div></div><button class="btn sm ghost" id="stNext" aria-label="Next track" style="color:#fff;border-color:#3A4048;width:40px;padding:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5l10 7-10 7zM17 5h2v14h-2z"/></svg></button>${standalone && spPlayer && spReady ? `<button class="btn sm" id="stToggle">${spPlaying ? 'Pause' : 'Play'}</button>` : `<a class="btn sm" href="${esc(t.url)}" target="_blank" rel="noopener" style="text-decoration:none">Play</a>`}</div>`;
+  if ((!mcp && !standalone) || stStatus === 'off') return '';
+  const msg = { loading: 'Finding your soundtrack…', add: 'Add Spotify in claude.ai Settings → Connectors to get your soundtrack.', reauth: 'Reconnect Spotify in claude.ai Settings → Connectors.', allow: 'Let RNKED read your Spotify listening to pick today’s track.', empty: 'Spotify didn’t return any most-played tracks yet.', error: 'Spotify didn’t answer. Try again in a moment.', idle: 'Your soundtrack loads from Spotify.', needid: 'Add your Spotify Client ID to switch on your soundtrack (see setup).', login: 'Connect Spotify and your on-repeat song plays here every morning.', premium: 'Playing inside RNKED needs Spotify Premium on this account.', unsupported: 'This browser can’t play Spotify here. Tap Play to open it in Spotify.' }[stStatus] || '';
+  const btn = stStatus === 'allow' || stStatus === 'error' || stStatus === 'empty' || stStatus === 'login' ? `<button class="btn sm" id="stConnect">${stStatus === 'allow' || stStatus === 'login' ? 'Connect' : 'Retry'}</button>` : '';
+  return `<div class="stcard">${eq}<div style="flex:1;font-size:13px;color:#D5D8DC">${esc(msg)}</div>${btn}</div>`;
+}
+function refreshSoundtrackCard() { const el = $('#stSlot'); if (el) el.innerHTML = soundtrackCard(); }
+
+/* ---------- Spotify playback (standalone site only) ---------- */
+/* Paste your Spotify app's Client ID here. Leave empty inside Claude. */
+const SPOTIFY_CLIENT_ID = '';
+const SP_SCOPES = 'streaming user-read-email user-read-private user-top-read user-read-recently-played user-modify-playback-state user-read-playback-state';
+const SP_KEY = 'rnked.sp';
+let standalone = false, spPlayer = null, spDevice = null, spReady = false, begun = false, spPlaying = false, spSdkLoading = false;
+const redirectUri = () => location.origin + location.pathname;
+function spTok() { try { return JSON.parse(localStorage.getItem(SP_KEY) || 'null'); } catch (e) { return null; } }
+function spSetTok(t) { try { localStorage.setItem(SP_KEY, JSON.stringify(t)); } catch (e) {} }
+const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+async function spLogin() {
+  if (!SPOTIFY_CLIENT_ID) { stStatus = 'needid'; refreshSoundtrackCard(); return; }
+  const v = b64url(crypto.getRandomValues(new Uint8Array(48)));
+  try { localStorage.setItem(SP_KEY + '.v', v); } catch (e) {}
+  const ch = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)));
+  const q = new URLSearchParams({ response_type: 'code', client_id: SPOTIFY_CLIENT_ID, scope: SP_SCOPES, code_challenge_method: 'S256', code_challenge: ch, redirect_uri: redirectUri() });
+  location.href = 'https://accounts.spotify.com/authorize?' + q;
+}
+async function spTokenCall(params) {
+  const r = await fetch('https://accounts.spotify.com/api/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(Object.assign({ client_id: SPOTIFY_CLIENT_ID }, params)) });
+  if (!r.ok) throw new Error('token ' + r.status);
+  const j = await r.json(), old = spTok() || {};
+  const t = { access: j.access_token, refresh: j.refresh_token || old.refresh, exp: Date.now() + (j.expires_in - 60) * 1000 };
+  spSetTok(t); return t;
+}
+async function spAccess() {
+  const t = spTok(); if (!t) return null;
+  if (Date.now() < t.exp) return t.access;
+  try { return (await spTokenCall({ grant_type: 'refresh_token', refresh_token: t.refresh })).access; } catch (e) { spSetTok(null); return null; }
+}
+async function spApi(path, opts) {
+  const tok = await spAccess(); if (!tok) throw { status: 401 };
+  const r = await fetch('https://api.spotify.com/v1' + path, Object.assign({}, opts || {}, { headers: Object.assign({ Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, (opts || {}).headers || {}) }));
+  if (r.status === 204) return null;
+  if (!r.ok) throw { status: r.status };
+  return r.json();
+}
+const mapTrack = x => x && x.uri && x.name ? { name: String(x.name).slice(0, 80), artist: (x.artists || []).map(a => a.name).join(', ').slice(0, 80), url: (x.external_urls && x.external_urls.spotify) || ('https://open.spotify.com/track/' + x.id), uri: x.uri } : null;
+async function spLoadTracks() {
+  const st = state.soundtrack;
+  if (st && st.tracks && st.tracks.length && st.tracks[0].uri && Date.now() - st.at < 6 * 36e5) { stStatus = 'ok'; return; }
+  let tracks = [];
+  try { const j = await spApi('/me/top/tracks?time_range=short_term&limit=10'); tracks = (j.items || []).map(mapTrack).filter(Boolean); } catch (e) { if (e.status === 401) { stStatus = 'login'; return; } }
+  if (!tracks.length) {
+    try { const j = await spApi('/me/player/recently-played?limit=30'); const seen = new Set(); tracks = (j.items || []).map(i => mapTrack(i.track)).filter(t => t && !seen.has(t.uri) && seen.add(t.uri)).slice(0, 10); } catch (e) {}
+  }
+  if (tracks.length) { state.soundtrack = { tracks, at: Date.now(), skip: (st || {}).skip || 0 }; stStatus = 'ok'; save(); }
+  else stStatus = 'empty';
+}
+function spLoadSdk() {
+  if (spSdkLoading || spPlayer) return; spSdkLoading = true;
+  window.onSpotifyWebPlaybackSDKReady = () => {
+    spPlayer = new window.Spotify.Player({ name: 'RNKED', volume: 0, getOAuthToken: cb => { spAccess().then(t => cb(t)); } });
+    spPlayer.addListener('ready', ({ device_id }) => { spDevice = device_id; spReady = true; });
+    spPlayer.addListener('not_ready', () => { spReady = false; });
+    spPlayer.addListener('account_error', () => { stStatus = 'premium'; refreshSoundtrackCard(); });
+    spPlayer.addListener('authentication_error', () => { spSetTok(null); stStatus = 'login'; refreshSoundtrackCard(); });
+    spPlayer.addListener('initialization_error', () => { stStatus = 'unsupported'; refreshSoundtrackCard(); });
+    spPlayer.addListener('player_state_changed', ps => { spPlaying = !!(ps && !ps.paused); refreshSoundtrackCard(); });
+    spPlayer.connect();
+  };
+  const sc = document.createElement('script'); sc.src = 'https://sdk.scdn.co/spotify-player.js'; sc.async = true; document.body.appendChild(sc);
+}
+async function spInit() {
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('code') && SPOTIFY_CLIENT_ID) {
+    let v = null; try { v = localStorage.getItem(SP_KEY + '.v'); } catch (e) {}
+    try { await spTokenCall({ grant_type: 'authorization_code', code: qs.get('code'), redirect_uri: redirectUri(), code_verifier: v || '' }); } catch (e) { toast('Spotify sign-in failed. Try again.'); }
+    history.replaceState(null, '', redirectUri());
+  }
+  if (!SPOTIFY_CLIENT_ID) { stStatus = 'needid'; return; }
+  if (!spTok()) { stStatus = 'login'; return; }
+  stStatus = 'loading'; refreshSoundtrackCard();
+  await spLoadTracks();
+  if (stStatus === 'ok') spLoadSdk();
+  if (view === 'home') render();
+}
+function needBegin() { return standalone && !begun && state.soundOn !== false && stStatus === 'ok' && !!todaysTrack() && !!spTok(); }
+async function spPlayFade(track) {
+  const t0 = Date.now();
+  while (!spReady && Date.now() - t0 < 10000 && stStatus === 'ok') await new Promise(r => setTimeout(r, 200));
+  if (!spReady) { if (stStatus === 'ok') toast('Spotify could not start here. Tap Play to open it in Spotify.'); return; }
+  try { await spPlayer.setVolume(0); } catch (e) {}
+  try { await spApi('/me/player/play?device_id=' + encodeURIComponent(spDevice), { method: 'PUT', body: JSON.stringify({ uris: [track.uri] }) }); }
+  catch (e) { if (e.status === 403) { stStatus = 'premium'; refreshSoundtrackCard(); } else toast('Spotify could not start the track.'); return; }
+  const steps = 48, dur = 9000;
+  for (let i = 1; i <= steps; i++) { const x = i / steps, v = 0.85 * (x * x * (3 - 2 * x)); setTimeout(() => { try { spPlayer.setVolume(v); } catch (e) {} }, (dur / steps) * i); }
+}
+function beginRitual() {
+  if (spPlayer && spPlayer.activateElement) { try { spPlayer.activateElement(); } catch (e) {} }
+  begun = true;
+  const t = todaysTrack();
+  const ov = $('#beginOv'); if (ov) ov.remove();
+  played = false; animateHome();
+  if (t && t.uri) spPlayFade(t);
+}
+
+/* ---------- state & storage ---------- */
+const LS = 'rnked.v1';
+let state = { profile: null, readings: [], moves: {}, moveNames: ['Morning reading synced', 'Zone 2 · 45 minutes', 'Lights out by 10:30'], tests: [], updatedAt: 0, crewOn: true, publicPillars: { body: false }, events: [], seenVerified: [], lastTier: null, joined: null, soundtrack: null, soundOn: true, shareSound: true };
+let db = null, docRef = null, mode = 'local', saving = false, pending = false, saveTimer = null;
+function readLocal() { try { const s = localStorage.getItem(LS); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+function writeLocal() { try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {} }
+function save() { if (state.profile) noteEvents(); state.updatedAt = Date.now(); writeLocal(); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 500); }
+async function flush() {
+  if (!docRef) return;
+  if (saving) { pending = true; return; }
+  saving = true;
+  try { await docRef.set({ state: JSON.parse(JSON.stringify(state)) }); }
+  catch (e) { if (e && e.code === 'quota_exceeded') toast('Storage is full — export a backup in Settings'); else if (e && e.code === 'unavailable') { setTimeout(flush, 1500 + Math.random() * 1000); } }
+  saving = false;
+  if (pending) { pending = false; flush(); } else publishCrew();
+}
+function normalize(s) {
+  const d = { profile: null, readings: [], moves: {}, moveNames: state.moveNames, tests: [], updatedAt: 0, crewOn: true, publicPillars: { body: false }, events: [], seenVerified: [], lastTier: null, joined: null, soundtrack: null, soundOn: true, shareSound: true };
+  if (!s || typeof s !== 'object') return d;
+  return { profile: s.profile || null, readings: Array.isArray(s.readings) ? s.readings.filter(r => r && PID[r.pillar]) : [], moves: s.moves && typeof s.moves === 'object' ? s.moves : {}, moveNames: Array.isArray(s.moveNames) && s.moveNames.length === 3 ? s.moveNames.map(String) : d.moveNames, tests: Array.isArray(s.tests) ? s.tests : [], updatedAt: +s.updatedAt || 0, crewOn: s.crewOn !== false, publicPillars: s.publicPillars && typeof s.publicPillars === 'object' ? s.publicPillars : { body: false }, events: Array.isArray(s.events) ? s.events.slice(-12) : [], seenVerified: Array.isArray(s.seenVerified) ? s.seenVerified : [], lastTier: s.lastTier || null, joined: s.joined || null, soundtrack: s.soundtrack && Array.isArray(s.soundtrack.tracks) ? s.soundtrack : null, soundOn: s.soundOn !== false, shareSound: s.shareSound !== false };
+}
+async function boot() {
+  const loc = readLocal();
+  if (loc) state = normalize(loc);
+  let done = false;
+  const timer = setTimeout(() => { if (!done) { done = true; start(); } }, 8000);
+  try {
+    const ready = await new Promise(res => { let n = 0; (function chk() { if (window.claude && window.claude.use) res(true); else if (SPOTIFY_CLIENT_ID && window.top === window.self) res(false); else if (n++ > 30) res(false); else setTimeout(chk, 100); })(); });
+    standalone = !ready && !!SPOTIFY_CLIENT_ID;
+    if (standalone && spTok() && state.soundtrack && state.soundtrack.tracks && state.soundtrack.tracks[0] && state.soundtrack.tracks[0].uri) stStatus = 'ok';
+    if (ready) {
+      const [d, u, a, dl] = await Promise.all([claude.use('db'), claude.use('user'), claude.use('assets'), claude.use('downloads')]);
+      assets = a; downloads = dl;
+      try { mcp = await claude.use('mcp'); } catch (e) { mcp = null; }
+      const id = u ? await u.id() : null;
+      me = id; isOwner = u ? !!(await u.isOwner()) : false;
+      if (d && id) {
+        db = d; docRef = d.doc('data/users/' + id + '/rnked');
+        const snap = await docRef.get();
+        mode = 'cloud';
+        if (snap.exists) { const remote = normalize((snap.data() || {}).state); if (remote.updatedAt >= state.updatedAt) state = remote; else flush(); }
+        else if (loc) flush();
+      }
+    }
+  } catch (e) { mode = 'local'; docRef = null; }
+  clearTimeout(timer);
+  if (mode === 'cloud') { if (state.profile && !state.joined) state.joined = today(); startCrew(); }
+  if ((mcp || standalone) && state.profile) startSoundtrack();
+  if (!done) { done = true; start(); } else { if (state.profile && view === 'onboard') view = 'home'; render(); }
+}
+
+/* ---------- UI plumbing ---------- */
+let view = 'home', sel = 'cardio', logPillar = 'cardio', played = false, sheetOpen = false;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2200); }
+function go(v) { view = v; closeSheet(); render(); window.scrollTo(0, 0); }
+function openSheet(html) { const s = $('#sheet'); s.innerHTML = '<div class="grab"></div>' + html; s.classList.add('open'); $('#sbg').classList.add('open'); sheetOpen = true; }
+function closeSheet() { $('#sheet').classList.remove('open'); $('#sbg').classList.remove('open'); sheetOpen = false; }
+function start() { if (!state.profile) view = 'onboard'; render(); }
+
+function render() {
+  const nav = $('#nav');
+  nav.classList.toggle('hidden', view === 'onboard');
+  for (const b of nav.querySelectorAll('.tab')) b.toggleAttribute('aria-current', false), b.dataset.go === view && b.setAttribute('aria-current', 'page');
+  const html = ({ onboard: vOnboard, home: vHome, pillars: vPillars, crew: vCrew, ascend: vAscend, log: vLog, settings: vSettings })[view]();
+  $('#app').innerHTML = html;
+  if (view === 'home' && !needBegin()) animateHome();
+}
+
+/* ---------- views ---------- */
+function vOnboard() {
+  const p = state.profile || {};
+  return `<div class="reveal" style="min-height:100dvh"><div class="disp" style="font-size:22px;letter-spacing:.04em">RNKED</div>
+  <div style="flex:1"></div>
+  <h1 class="disp" style="font-size:clamp(52px,16vw,72px);margin:0">Health is<br>high status.</h1>
+  <p style="color:#AEB4BB;margin:12px 0 22px">Your score compares six measures of fitness with U.S. reference data for people your age. Start with three.</p>
+  <form id="fOnboard" class="stack">
+   <div class="grid2"><div class="field"><label for="oName" style="color:#AEB4BB">First name</label><input id="oName" required value="${esc(p.name || '')}" autocomplete="given-name"></div>
+   <div class="field"><label for="oYear" style="color:#AEB4BB">Birth year</label><input id="oYear" required inputmode="numeric" pattern="[0-9]{4}" value="${esc(p.birthYear || '')}" placeholder="1994"></div></div>
+   <div class="field"><label for="oSex" style="color:#AEB4BB">Compare me with</label><select id="oSex"><option value="m"${p.sex !== 'f' ? ' selected' : ''}>Men</option><option value="f"${p.sex === 'f' ? ' selected' : ''}>Women</option></select></div>
+   <div class="grid2"><div class="field"><label for="oCity" style="color:#AEB4BB">City</label><input id="oCity" value="${esc(p.city || 'Austin')}"></div>
+   <div class="field"><label for="oTwin" style="color:#AEB4BB">Twin City (hometown)</label><input id="oTwin" value="${esc(p.twin || '')}" placeholder="Optional"></div></div>
+   <button class="btn light" type="submit" style="margin-top:6px">Start my passport</button>
+  </form></div>`;
+}
+
+function vHome() {
+  const t = today(), now = scoreAt(t), prev = scoreAt(addDays(t, -7));
+  const s = now.score, delta = (s != null && prev.score != null) ? s - prev.score : null;
+  const bars = PILLARS.map(p => { const v = pct(latest(p.id)); return `<button class="pbar" data-pillar="${p.id}" aria-label="${p.name}${v != null ? ', ' + v + 'th percentile' : ', not logged'}"><span class="t${v == null ? ' empty' : ''}"><i data-h="${v || 0}"></i></span>${p.short}</button>`; }).join('');
+  const nt = nextTest();
+  const ctier = claimed(s, verifiedCount()), tier = ctier ? ctier[0] : null, cnote = claimNote(s, verifiedCount());
+  const sub = s == null ? `Log ${3 - now.n} more pillar${3 - now.n === 1 ? '' : 's'} to unlock your score` : `Average of your ${now.n} pillar percentiles vs ${sexKey() === 'f' ? 'women' : 'men'} your age`;
+  const deltaPill = delta == null ? (s != null ? '<span class="pill" style="background:#232931">First week</span>' : '') : delta === 0 ? '<span class="pill" style="background:#232931">Holding steady</span>' : `<span class="pill">${delta > 0 ? ICON.up : ICON.down}${Math.abs(delta)} point${Math.abs(delta) === 1 ? '' : 's'} this week</span>`;
+  const bt = needBegin() ? todaysTrack() : null;
+  return `${bt ? `<button id="beginOv" class="beginov" aria-label="Tap to begin"><span class="eq" aria-hidden="true" style="width:34px;height:34px"><i></i><i></i><i></i><i></i></span><span class="disp" style="font-size:clamp(48px,15vw,64px)">Good morning${state.profile && state.profile.name ? ', ' + esc(state.profile.name) : ''}.</span><span style="color:#AEB4BB;font-size:15px">Today’s track: ${esc(bt.name)} · ${esc(bt.artist)}</span><span class="pill" style="height:44px;padding:0 22px;font-size:15px;margin-top:10px">Tap to begin</span></button>` : ''}<section class="reveal" id="rev">
+   <div class="row" style="justify-content:space-between;height:44px"><span class="disp" style="font-size:22px;letter-spacing:.04em">RNKED</span>
+   <button class="btn sm ghost" data-go="settings" style="color:#fff;border-color:#3A4048" aria-label="Settings">${esc((state.profile.name || 'Me').slice(0, 14))}</button></div>
+   <div id="stSlot">${soundtrackCard()}</div>
+   <div style="text-align:center;margin-top:10px;font-size:12px;font-weight:600;letter-spacing:.12em;color:#AEB4BB">YOUR RNKED SCORE</div>
+   <button class="ringbox" id="ring" aria-label="Replay score">
+    <svg viewBox="0 0 280 280" aria-hidden="true"><circle cx="140" cy="140" r="122" fill="none" stroke="#232931" stroke-width="14" stroke-linecap="round" stroke-dasharray="575 1000" transform="rotate(135 140 140)"/><circle id="arc" cx="140" cy="140" r="122" fill="none" stroke="#4C7BFF" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 1000" transform="rotate(135 140 140)" style="transition:stroke-dasharray 1.3s cubic-bezier(.2,.8,.2,1)"/></svg>
+    <span class="c"><span class="num score" id="scoreNum">${s == null ? '—' : 0}</span><span class="fade" style="margin-top:12px">${deltaPill}</span></span>
+   </button>
+   <div class="fade" style="text-align:center">
+    <h1 class="disp" style="font-size:clamp(36px,11vw,44px);margin:0">${tier ? esc(tier) : 'Almost there'}</h1>
+    <p style="margin:6px 0 0;font-size:13px;color:#AEB4BB">${esc(sub)}</p>${cnote ? `<p style="margin:6px 0 0;font-size:13px;color:#8FB0FF;font-weight:600">${esc(cnote)}</p>` : ''}
+   </div>
+   <div class="pbars fade">${bars}</div>
+   ${nt ? `<button class="fade row" data-go="ascend" style="margin-top:16px;border:1px solid #262C33;background:#161B21;color:#fff;border-radius:16px;padding:12px 14px;cursor:pointer;text-align:left"><span style="flex:1"><span style="display:block;font-size:12px;color:#AEB4BB">Next test · ${esc(PID[nt.pillar].name)}</span><span style="display:block;font-weight:700">${esc(nt.title)}</span></span><span class="num" style="font-size:30px">${Math.max(0, daysBetween(t, nt.date))}</span><span style="font-size:11px;color:#AEB4BB">days</span></button>` : ''}
+   <div style="flex:1;min-height:16px"></div>
+   <div class="stack fade" style="gap:8px">
+    ${s != null ? '<button class="btn light" id="moved">See what moved you</button><div class="grid2"><button class="btn ghost" id="share" style="color:#fff;border-color:#3A4048">Share my card</button><button class="btn ghost" data-go="log" style="color:#fff;border-color:#3A4048">Log a reading</button></div>' : '<button class="btn light" data-go="log">Log a reading</button>'}
+   </div>
+  </section>`;
+}
+function animateHome() {
+  const t = today(), now = scoreAt(t), prev = scoreAt(addDays(t, -7));
+  const el = $('#rev'), num = $('#scoreNum'), arc = $('#arc');
+  const s = now.score;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finish = () => { el.classList.add('on'); document.querySelectorAll('.pbar i').forEach(i => i.style.height = i.dataset.h + '%'); };
+  if (s == null) { arc.setAttribute('stroke-dasharray', (575 * now.n / 6).toFixed(1) + ' 1000'); setTimeout(finish, 100); return; }
+  const from = prev.score != null && prev.score !== s ? prev.score : Math.max(0, s - 12);
+  if (reduce || played) { num.textContent = s; arc.setAttribute('stroke-dasharray', (575 * s / 100).toFixed(1) + ' 1000'); finish(); return; }
+  played = true; num.textContent = from;
+  requestAnimationFrame(() => arc.setAttribute('stroke-dasharray', (575 * from / 100).toFixed(1) + ' 1000'));
+  const steps = Math.abs(s - from), dir = s > from ? 1 : -1;
+  let i = 0;
+  setTimeout(function tick() {
+    if (view !== 'home' || !$('#scoreNum')) return;
+    if (i < steps) { i++; const v = from + dir * i; $('#scoreNum').textContent = v; $('#arc').setAttribute('stroke-dasharray', (575 * v / 100).toFixed(1) + ' 1000'); setTimeout(tick, Math.max(40, 900 / steps)); }
+    else finish();
+  }, 800);
+}
+function movedSheet() {
+  const t = today(), wk = addDays(t, -7);
+  const rows = PILLARS.map(p => {
+    const a = latest(p.id, wk), b = latest(p.id, t);
+    if (!b || (a && a.id === b.id)) return null;
+    const pa = pct(a), pb = pct(b);
+    return { p, a, b, pa, pb, d: pa == null ? null : pb - pa };
+  }).filter(Boolean);
+  const list = rows.length ? rows.map(x => `<div class="li"><div style="flex:1"><div style="font-weight:700">${esc(x.p.metric)} ${x.a ? esc(fmtVal(x.a)) + ' → ' : ''}${esc(fmtVal(x.b))}</div><div class="note">${esc(x.p.name)} · ${esc(x.b.source || '')} · ${fmtDate(x.b.date)}</div></div><span class="num" style="font-size:24px;color:var(--blue)">${x.d == null ? 'New' : (x.d > 0 ? '+' : '') + x.d}</span></div>`).join('') : '<p class="note">No new readings in the last 7 days. Log one to move your score.</p>';
+  const all = PILLARS.map(p => { const r = latest(p.id), v = pct(r); return `<button class="li" data-pillar="${p.id}" style="width:100%;border-left:0;border-right:0;border-bottom:0;background:none;cursor:pointer;text-align:left;padding:0"><div style="width:118px"><div style="font-weight:700;font-size:14px">${p.name}</div><div class="note">${r ? esc(p.metric + ' ' + fmtVal(r)) : 'Not logged'}</div></div><div class="bar" style="flex:1"><i style="width:${v || 0}%"></i></div><span class="num" style="width:34px;text-align:right;font-size:20px">${v == null ? '—' : v}</span></button>`; }).join('');
+  const low = PILLARS.map(p => ({ p, v: pct(latest(p.id)) })).filter(x => x.v != null).sort((a, b) => a.v - b.v)[0];
+  openSheet(`<div class="row" style="justify-content:space-between"><h2 class="disp" style="font-size:30px;margin:0">What moved you</h2><button class="btn sm ghost" data-close aria-label="Close">Close</button></div>
+   <div class="stack" style="margin-top:12px"><div>${list}</div>
+   <div><div class="row" style="justify-content:space-between"><span class="lab">Your six pillars</span><span class="note">Percentile</span></div>${all}</div>
+   ${low ? `<div style="background:var(--tint);border-radius:14px;padding:12px 14px"><div style="font-weight:700">Biggest lever: ${esc(low.p.name)}</div><div class="note">Your lowest pillar. Improving it moves your average the most.</div></div>` : ''}
+   <p class="note">Your score is RNKED’s own: the average of your pillar percentiles. Each percentile compares one measure with U.S. reference data. Not medical advice.</p></div>`);
+}
+
+function vPillars() {
+  const p = PID[sel], rs = state.readings.filter(r => r.pillar === sel).sort((a, b) => a.date < b.date ? -1 : 1);
+  const r = latest(sel), v = pct(r);
+  const chips = PILLARS.map(x => { const pv = pct(latest(x.id)); return `<button class="chip" data-sel="${x.id}" aria-pressed="${x.id === sel}">${x.name}<span style="opacity:.6;font-size:12px;margin-left:4px">${pv == null ? '' : pv}</span></button>`; }).join('');
+  const heights = [6, 10, 16, 24, 34, 46, 58, 70, 82, 92, 96, 90, 80, 66, 52, 38, 26, 16, 10, 6];
+  const mark = v == null ? -1 : Math.min(19, Math.floor(v / 5));
+  const dist = heights.map((h, i) => `<i style="height:${h}%;${i === mark ? 'background:#4C7BFF' : ''}"></i>`).join('');
+  const last = rs.slice(-8), vals = last.map(x => pct(x));
+  const lo = Math.min(...vals), hi = Math.max(...vals);
+  const trend = last.map((x, i) => `<i title="${esc(fmtVal(x))}" style="height:${hi === lo ? 70 : Math.round(30 + (vals[i] - lo) / (hi - lo) * 70)}%;${i === last.length - 1 ? 'background:var(--blue)' : ''}"></i>`).join('');
+  const hist = rs.slice().reverse().map(x => `<div class="li"><div style="flex:1"><div style="font-weight:600">${esc(fmtVal(x))} <span class="note">${esc(p.unit)}</span></div><div class="note">${fmtDate(x.date)} · ${esc(x.source || '')}${x.hrv ? ' · HRV ' + esc(x.hrv) + ' ms' : ''}${x.note ? ' · ' + esc(x.note) : ''}</div><div style="margin-top:2px">${badge(trustOf(x), true)}${!x.proofId && assets && mode === 'cloud' ? ` <button class="btn sm ghost" data-addproof="${esc(x.id)}" style="height:32px;margin-left:6px">Add proof</button>` : ''}</div></div><span class="num" style="font-size:20px">${pct(x)}</span><button class="btn sm ghost" data-del="${esc(x.id)}" aria-label="Delete reading">Delete</button></div>`).join('');
+  return `<div class="head"><h1 class="disp" style="font-size:40px;margin:0">Pillars</h1><button class="btn sm" data-logp="${sel}">Log ${esc(p.metric)}</button></div>
+  <div class="wrap stack" style="padding-top:6px">
+   <div class="grid3" role="group" aria-label="Choose pillar">${chips}</div>
+   ${r ? `<div style="background:var(--night);color:#fff;border-radius:20px;padding:18px" class="stack">
+    <div class="row" style="justify-content:space-between;align-items:flex-start"><div><div style="font-size:12px;font-weight:600;color:#AEB4BB">${esc(p.name)} · ${esc(p.metric)}</div>
+    <div class="row" style="align-items:baseline;gap:8px;margin-top:4px"><span class="num" style="font-size:60px;font-weight:800">${esc(fmtVal(r))}</span><span style="color:#AEB4BB;font-size:14px">${esc(p.unit)}</span></div></div>
+    <div style="text-align:right"><span class="pill">${sel === 'sleep' ? v + ' / 100' : 'Top ' + Math.max(1, 100 - v) + '%'}</span><div style="margin-top:8px">${badge(trustOf(r)).replace('var(--mute)', '#AEB4BB').replace('var(--blue)', '#8FB0FF')}</div></div></div>
+    <div style="font-weight:700">${sel === 'sleep' ? 'Sleep score ' + v + ' of 100' : 'Better than ' + v + '% of ' + esc(groupLabel(sel).charAt(0).toLowerCase() + groupLabel(sel).slice(1))}</div>
+    ${sel === 'sleep' ? '' : `<div><div class="dist" aria-hidden="true">${dist}</div><div class="row" style="justify-content:space-between;font-size:11px;color:#AEB4BB;border-top:1px solid #2B3138;padding-top:6px;margin-top:6px"><span>Bottom</span><span style="color:#8FB0FF;font-weight:700">You</span><span>Top</span></div></div>`}
+    <div class="grid2" style="background:#1C2127;border-radius:12px;padding:12px;font-size:13px"><div><div style="font-size:11px;color:#AEB4BB">Compared with</div><div style="font-weight:600">${esc(groupLabel(sel))}</div></div><div><div style="font-size:11px;color:#AEB4BB">Last reading</div><div style="font-weight:600">${fmtDate(r.date)} · ${esc(r.source || '')}</div></div></div>
+    <div style="font-size:11px;color:#AEB4BB">Reference: ${esc(REF[sel].src)}${sel === 'cardio' && r.source !== 'Lab test' ? ' Watch estimates are compared with lab-measured values.' : ''}${sel === 'body' && r.source !== 'DEXA scan' ? ' Reference uses DEXA; other methods can differ by several points.' : ''}</div>
+   </div>
+   ${last.length > 1 ? `<div class="card"><div class="row" style="justify-content:space-between"><span class="lab">Your trend</span><span style="font-weight:700;color:var(--blue);font-size:14px">${vals[vals.length - 1] - vals[0] >= 0 ? '+' : ''}${vals[vals.length - 1] - vals[0]} pts since ${fmtDate(last[0].date)}</span></div><div class="trend" style="margin-top:12px" aria-hidden="true">${trend}</div></div>` : ''}
+   <div class="card"><span class="lab">History</span>${hist}</div>`
+   : `<div class="card stack" style="text-align:center;padding:28px 18px"><div class="disp" style="font-size:28px">Not logged yet</div><p class="note" style="margin:0">Add your ${esc(p.metric.toLowerCase())} to rank this pillar against ${esc(groupLabel(sel))}.</p><button class="btn" data-logp="${sel}">Log ${esc(p.metric)}</button></div>`}
+  </div>`;
+}
+
+function nextTest() { const t = today(); return state.tests.filter(x => x.date >= t).sort((a, b) => a.date < b.date ? -1 : 1)[0] || null; }
+function vAscend() {
+  const t = today(), s = scoreAt(t).score;
+  const vc = verifiedCount(), tier = s != null ? claimed(s, vc) : null, nx = s != null ? nextTier(s) : null, cn = claimNote(s, vc);
+  const ladder = TIERS.map((x, i) => { const cur = tier && tier[0] === x[0], past = tier && x[1] < tier[1]; return `<div class="stack" style="gap:6px"><div style="height:8px;border-radius:4px;background:${cur ? '#fff' : past ? '#4C7BFF' : '#2B3138'}"></div><span style="font-size:10px;font-weight:${cur ? 800 : 600};color:${cur ? '#fff' : '#8A9099'}">${x[0].toUpperCase()}</span><span style="font-size:10px;color:#8A9099">${i === 0 ? '<60' : x[1] === 90 ? '90+' : x[1] + 's'}</span></div>`; }).join('');
+  const low = PILLARS.map(p => ({ p, v: pct(latest(p.id)) })).filter(x => x.v != null).sort((a, b) => a.v - b.v)[0];
+  const done = state.moves[t] || [false, false, false];
+  const moves = state.moveNames.map((m, i) => `<button class="row" data-move="${i}" aria-pressed="${!!done[i]}" style="min-height:56px;padding:8px 12px;border-radius:14px;border:1px solid ${done[i] ? 'var(--blue)' : 'var(--line)'};background:${done[i] ? 'var(--tint)' : 'var(--card)'};cursor:pointer;text-align:left;width:100%"><span style="width:26px;height:26px;border-radius:13px;border:2px solid ${done[i] ? 'var(--blue)' : 'var(--line)'};background:${done[i] ? 'var(--blue)' : 'transparent'};display:flex;align-items:center;justify-content:center;color:#fff;flex:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><span style="font-weight:600;font-size:15px">${esc(m)}</span></button>`).join('');
+  let week = 0; for (let i = 0; i < 7; i++) { const m = state.moves[addDays(t, -i)]; if (m && m.some(Boolean)) week++; }
+  let streak = 0; for (let i = 0; i < 400; i++) { const m = state.moves[addDays(t, -i)]; if (m && m.some(Boolean)) streak++; else if (i > 0) break; }
+  const lastHrv = state.readings.filter(r => r.pillar === 'recovery' && r.hrv).sort((a, b) => a.date < b.date ? 1 : -1)[0];
+  const tests = state.tests.filter(x => x.date >= t).sort((a, b) => a.date < b.date ? -1 : 1);
+  const testRows = tests.map(x => `<div class="li"><span style="width:56px;font-size:12px;font-weight:700;color:var(--mute)">${fmtDate(x.date)}</span><div style="flex:1"><div style="font-weight:600">${esc(x.title)}</div><div class="note">${esc(PID[x.pillar].name)}${x.target ? ' · target ' + esc(x.target) : ''}</div></div><span class="num" style="font-size:22px">${daysBetween(t, x.date)}d</span><button class="btn sm ghost" data-deltest="${esc(x.id)}" aria-label="Remove test">Remove</button></div>`).join('');
+  return `<div class="head"><h1 class="disp" style="font-size:40px;margin:0">Ascend</h1>${tier ? `<span class="pill" style="background:var(--ink);color:var(--bg)">${tier[0]}</span>` : ''}</div>
+  <div class="wrap stack" style="padding-top:6px">
+   <div style="background:var(--night);color:#fff;border-radius:20px;padding:18px">
+    ${s != null ? `<div class="row" style="justify-content:space-between;align-items:flex-end"><div><div style="font-size:12px;font-weight:600;color:#AEB4BB">Your tier</div><div class="disp" style="font-size:52px;margin-top:4px">${tier[0]}</div></div><div style="text-align:right"><div class="num" style="font-size:40px;font-weight:800">${s}</div><div style="font-size:11px;color:#AEB4BB">RNKED</div></div></div>
+    <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:18px">${ladder}</div>
+    <div style="margin-top:14px;background:#1F2A44;border-radius:12px;padding:10px 12px;font-size:14px">${nx ? `<b style="color:#B7CBFF">${nx[1] - s} point${nx[1] - s === 1 ? '' : 's'} to ${nx[0]}.</b> ` : '<b style="color:#B7CBFF">You are at the top tier.</b> '}${low ? 'Fastest route: ' + esc(low.p.name.toLowerCase()) + ', your lowest pillar.' : ''}${cn ? '<br><b style="color:#fff">' + esc(cn) + '.</b> Elite takes 2 verified pillars, Apex takes 3.' : ''}</div>`
+    : `<div class="disp" style="font-size:36px">Unranked</div><p style="color:#AEB4BB;margin:6px 0 0">Log three pillars to get your tier.</p>`}
+   </div>
+   <div class="card stack"><div class="row" style="justify-content:space-between"><span class="lab">Today</span><button class="btn sm ghost" data-go="settings">Edit moves</button></div>
+    <div class="grid2"><div style="background:var(--soft);border-radius:12px;padding:12px"><div class="note">Active days</div><div class="row" style="align-items:baseline;gap:6px"><span class="num" style="font-size:30px">${week}</span><span class="note">of the last 7</span></div></div>
+    <div style="background:var(--soft);border-radius:12px;padding:12px"><div class="note">${lastHrv ? 'Latest HRV' : 'Streak'}</div><div class="row" style="align-items:baseline;gap:6px"><span class="num" style="font-size:30px">${lastHrv ? esc(lastHrv.hrv) : streak}</span><span class="note">${lastHrv ? 'ms · ' + fmtDate(lastHrv.date) : streak === 1 ? 'day' : 'days'}</span></div></div></div>
+    ${moves}</div>
+   <div class="card stack"><span class="lab">Next tests</span>${testRows || '<p class="note" style="margin:0">Schedule a retest to give yourself a date to train for.</p>'}
+    <form id="fTest" class="stack" style="gap:10px;border-top:1px solid var(--line);padding-top:12px">
+     <div class="grid2"><div class="field"><label for="tPillar">Pillar</label><select id="tPillar">${PILLARS.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}</select></div><div class="field"><label for="tDate">Date</label><input id="tDate" type="date" required min="${t}" value="${addDays(t, 28)}"></div></div>
+     <div class="grid2"><div class="field"><label for="tTitle">Test</label><input id="tTitle" required placeholder="Grip retest"></div><div class="field"><label for="tTarget">Target</label><input id="tTarget" placeholder="56 kg"></div></div>
+     <button class="btn ghost" type="submit">Add test</button></form></div>
+  </div>`;
+}
+
+function vLog() {
+  const p = PID[logPillar], t = today();
+  const chips = PILLARS.map(x => `<button type="button" class="chip" data-lp="${x.id}" aria-pressed="${x.id === logPillar}">${x.name}</button>`).join('');
+  const f = {
+    cardio: `<div class="field"><label for="v1">VO₂ max (mL/kg/min)</label><input id="v1" required inputmode="decimal" type="number" step="0.1" min="10" max="95" placeholder="49"></div>`,
+    strength: `<div class="grid2"><div class="field"><label for="v1">Right hand, best (kg)</label><input id="v1" required inputmode="decimal" type="number" step="0.1" min="5" max="120" placeholder="52"></div><div class="field"><label for="v2">Left hand, best (kg)</label><input id="v2" required inputmode="decimal" type="number" step="0.1" min="5" max="120" placeholder="49"></div></div><p class="note" style="margin:0">Take the best of three squeezes on each hand. The reference adds both hands together.</p>`,
+    body: `<div class="field"><label for="v1">Body fat (%)</label><input id="v1" required inputmode="decimal" type="number" step="0.1" min="3" max="65" placeholder="14.2"></div>`,
+    recovery: `<div class="grid2"><div class="field"><label for="v1">Resting heart rate (bpm)</label><input id="v1" required inputmode="numeric" type="number" min="30" max="120" placeholder="52"></div><div class="field"><label for="v2">HRV (ms, optional)</label><input id="v2" inputmode="numeric" type="number" min="5" max="250" placeholder="68"></div></div><p class="note" style="margin:0">HRV is tracked, not ranked: devices measure it differently.</p>`,
+    sleep: `<div class="grid2"><div class="field"><label for="v1">Average hours</label><input id="v1" required inputmode="numeric" type="number" min="2" max="14" placeholder="7"></div><div class="field"><label for="v2">Minutes</label><input id="v2" inputmode="numeric" type="number" min="0" max="59" placeholder="41"></div></div>`,
+    perform: `<div class="grid2"><div class="field"><label for="v1">Minutes</label><input id="v1" required inputmode="numeric" type="number" min="12" max="90" placeholder="18"></div><div class="field"><label for="v2">Seconds</label><input id="v2" required inputmode="numeric" type="number" min="0" max="59" placeholder="54"></div></div>`
+  }[logPillar];
+  return `<div class="head"><h1 class="disp" style="font-size:40px;margin:0">Log a reading</h1></div>
+  <form id="fLog" class="wrap stack" style="padding-top:6px">
+   <div class="grid3" role="group" aria-label="Pillar">${chips}</div>
+   <div class="card stack"><div><div style="font-weight:700">${esc(p.name)} · ${esc(p.metric)}</div><div class="note">Compared with ${esc(groupLabel(logPillar))}</div></div>
+   ${f}
+   <div class="grid2"><div class="field"><label for="lDate">Date</label><input id="lDate" type="date" required max="${t}" value="${t}"></div>
+   <div class="field"><label for="lSrc">Measured by</label><select id="lSrc">${p.sources.map(s => `<option>${esc(s)}</option>`).join('')}</select></div></div>
+   <div class="field"><label for="lNote">Note (optional)</label><input id="lNote" maxlength="120" placeholder="Same scanner, 7am fasted"></div>
+   ${assets && mode === 'cloud' ? `<div class="field"><label for="lProof">Proof for verification (optional)</label><input id="lProof" type="file" accept="image/*,application/pdf" style="padding:10px 12px;height:auto"><span class="note">A lab report, DEXA scan or race result. Only the founder sees it. Verified readings get a check and unlock Elite and Apex.</span></div>` : ''}
+   <button class="btn" type="submit">Save reading</button></div>
+   <p class="note">Your data is ${mode === 'cloud' ? 'saved privately to your Claude account and syncs across your devices' : 'saved on this device only. Open the app signed in to sync it'}.</p>
+  </form>`;
+}
+
+function reviewQueue() {
+  const items = [];
+  for (const u in proofsAll) for (const it of ((proofsAll[u] || {}).items || [])) { const v = verifs[vkey(u, it.rid)]; if (!v) items.push({ u, it }); }
+  const rows = items.map(({ u, it }) => `<div class="li" style="flex-wrap:wrap;padding:8px 0"><div style="flex:1;min-width:180px"><div style="font-weight:700">${esc(it.name || 'Member')} · ${esc((PID[it.pillar] || {}).metric || '')} ${esc(it.val)}</div><div class="note">${fmtDate(it.date)} · ${esc(it.source)} · <a href="/_blob/${encodeURIComponent(it.asset)}" target="_blank" rel="noopener">Open proof</a></div></div><button class="btn sm" data-approve="${esc(u)}|${esc(it.rid)}|${esc(it.pillar)}">Verify</button><button class="btn sm ghost" data-reject="${esc(u)}|${esc(it.rid)}|${esc(it.pillar)}">Reject</button></div>`).join('');
+  return `<div class="card stack"><span class="lab">Proofs to review · ${items.length}</span>${rows || '<p class="note" style="margin:0">Nothing waiting. Proofs the crew attach show up here.</p>'}<span class="note">Only you can mark a reading verified. Check that the name, date and number on the proof match.</span></div>`;
+}
+async function decide(spec, status) {
+  const [u, rid, pillar] = spec.split('|');
+  try { await db.doc('verifications/' + vkey(u, rid)).set({ uid: u, rid, pillar, status, at: Date.now() }); toast(status === 'verified' ? 'Verified' : 'Rejected'); }
+  catch (e) { toast('Could not save that decision'); }
+}
+function vSettings() {
+  const p = state.profile || {};
+  return `<div class="head"><h1 class="disp" style="font-size:40px;margin:0">Settings</h1><button class="btn sm ghost" data-go="home">Done</button></div>
+  <div class="wrap stack" style="padding-top:6px">
+   <form id="fProfile" class="card stack"><span class="lab">Profile</span>
+    <div class="grid2"><div class="field"><label for="sName">First name</label><input id="sName" required value="${esc(p.name || '')}"></div><div class="field"><label for="sYear">Birth year</label><input id="sYear" required inputmode="numeric" pattern="[0-9]{4}" value="${esc(p.birthYear || '')}"></div></div>
+    <div class="field"><label for="sSex">Compare me with</label><select id="sSex"><option value="m"${p.sex !== 'f' ? ' selected' : ''}>Men</option><option value="f"${p.sex === 'f' ? ' selected' : ''}>Women</option></select></div>
+    <div class="grid2"><div class="field"><label for="sCity">City</label><input id="sCity" value="${esc(p.city || '')}"></div><div class="field"><label for="sTwin">Twin City</label><input id="sTwin" value="${esc(p.twin || '')}"></div></div>
+    <span class="lab" style="margin-top:6px">Daily moves</span>
+    ${state.moveNames.map((m, i) => `<div class="field"><label for="sMove${i}">Move ${i + 1}</label><input id="sMove${i}" maxlength="40" value="${esc(m)}"></div>`).join('')}
+    <button class="btn" type="submit">Save</button></form>
+   <div class="card stack"><span class="lab">Backup</span><p class="note" style="margin:0">${mode === 'cloud' ? 'Synced privately to your Claude account.' : 'Saved on this device only.'} Copy a backup any time, or paste one to restore.</p>
+    <button class="btn ghost" id="copyBk" type="button">Copy backup</button>
+    <div class="field"><label for="bk">Restore from backup</label><textarea id="bk" placeholder="Paste a backup here"></textarea></div>
+    <button class="btn ghost" id="restore" type="button">Restore</button></div>
+   <div class="card stack"><span class="lab">Soundtrack</span>
+    <button class="row" data-soundtoggle style="justify-content:space-between;width:100%;min-height:48px;border:0;background:none;cursor:pointer;padding:0;text-align:left"><span style="font-weight:600">Show today’s track from Spotify</span><span class="pill" style="${state.soundOn !== false ? '' : 'background:var(--soft);color:var(--ink)'}">${state.soundOn !== false ? 'On' : 'Off'}</span></button>
+    <button class="row" data-soundshare style="justify-content:space-between;width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:none;cursor:pointer;padding:0;text-align:left"><span>Show it on my card and to the crew</span><span style="font-size:13px;font-weight:700;color:${state.shareSound ? 'var(--blue)' : 'var(--mute)'}">${state.shareSound ? 'Shown' : 'Private'}</span></button>
+    <span class="note">RNKED asks Spotify for your most-played tracks of the last four weeks and picks one each morning. It reads only; it never changes your library.</span></div>
+   <div class="card stack"><span class="lab">Crew board</span>
+    <button class="row" data-crewtoggle style="justify-content:space-between;width:100%;min-height:48px;border:0;background:none;cursor:pointer;padding:0;text-align:left"><span style="font-weight:600">Show me on the crew board</span><span class="pill" style="${state.crewOn ? '' : 'background:var(--soft);color:var(--ink)'}">${state.crewOn ? 'On' : 'Off'}</span></button>
+    <span class="note">Choose which pillars the crew and your share card can see. Your score always uses all of them.</span>
+    ${PILLARS.map(p => `<button class="row" data-pub="${p.id}" style="justify-content:space-between;width:100%;min-height:44px;border:0;border-top:1px solid var(--line);background:none;cursor:pointer;padding:0;text-align:left"><span>${p.name}</span><span style="font-size:13px;font-weight:700;color:${state.publicPillars[p.id] === false ? 'var(--mute)' : 'var(--blue)'}">${state.publicPillars[p.id] === false ? 'Private' : 'Shown'}</span></button>`).join('')}</div>
+   ${isOwner ? reviewQueue() : ''}
+   <div class="card stack"><span class="lab">Start over</span><button class="btn ghost" id="reset1" type="button">Erase all my data</button><button class="btn hidden" id="reset2" type="button" style="background:#B3261E">Yes, erase everything</button></div>
+   <p class="note">RNKED compares your measures with published U.S. reference data. It is not medical advice and does not judge anyone’s worth. Sources: FRIEND registry (VO₂ max), NHANES (grip, DXA body fat, resting pulse), 2024 U.S. 5K results.</p>
+  </div>`;
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button,[data-go]'); if (!b) return;
+  const d = b.dataset;
+  if (d.go) return go(d.go);
+  if (d.close !== undefined) return closeSheet();
+  if (b.id === 'ring') { played = false; return render(); }
+  if (b.id === 'moved') return movedSheet();
+  if (b.id === 'share') return shareSheet();
+  if (b.id === 'stNext') { if (state.soundtrack) { state.soundtrack.skip = (state.soundtrack.skip || 0) + 1; save(); refreshSoundtrackCard(); const nt = todaysTrack(); if (standalone && spReady && nt && nt.uri) spApi('/me/player/play?device_id=' + encodeURIComponent(spDevice), { method: 'PUT', body: JSON.stringify({ uris: [nt.uri] }) }).catch(() => {}); } return; }
+  if (b.id === 'stConnect') return connectSoundtrack();
+  if (b.id === 'beginOv') return beginRitual();
+  if (b.id === 'stToggle') { if (spPlayer) spPlayer.togglePlay(); return; }
+  if (d.soundtoggle !== undefined) { state.soundOn = state.soundOn === false; save(); if (state.soundOn) startSoundtrack(); else if (stUnwatch) { stUnwatch(); stUnwatch = null; } return render(); }
+  if (d.soundshare !== undefined) { state.shareSound = !state.shareSound; save(); return render(); }
+  if (b.id === 'saveCard') { if (!cardBlob || !downloads) return; downloads.save({ filename: 'rnked-score.png', data: cardBlob }).then(() => toast('Saved'), err => { if (err && err.code !== 'declined') toast('Could not save. Press and hold the image instead.'); }); return; }
+  if (d.member) return memberSheet(d.member);
+  if (d.respect) { toggleRespect(d.respect).then(() => { if (sheetOpen) memberSheet(d.respect); else render(); }); if (sheetOpen) memberSheet(d.respect); else render(); return; }
+  if (d.invite !== undefined) { const txt = 'Join the RNKED founding crew in ' + (state.profile.city || 'Austin') + ': ' + INVITE_URL; navigator.clipboard.writeText(txt).then(() => toast('Invite copied'), () => toast(INVITE_URL)); return; }
+  if (d.crewon !== undefined || d.crewtoggle !== undefined) { state.crewOn = d.crewon !== undefined ? true : !state.crewOn; save(); return render(); }
+  if (d.pub) { state.publicPillars[d.pub] = state.publicPillars[d.pub] === false; save(); return render(); }
+  if (d.approve) return decide(d.approve, 'verified');
+  if (d.reject) return decide(d.reject, 'rejected');
+  if (d.addproof) { const inp = $('#proofPick'); inp.dataset.rid = d.addproof; inp.value = ''; inp.click(); return; }
+  if (d.pillar) { sel = d.pillar; return go('pillars'); }
+  if (d.sel) { sel = d.sel; return render(); }
+  if (d.logp) { logPillar = d.logp; return go('log'); }
+  if (d.lp) { logPillar = d.lp; return render(); }
+  if (d.del) { state.readings = state.readings.filter(r => r.id !== d.del); save(); toast('Reading deleted'); return render(); }
+  if (d.deltest) { state.tests = state.tests.filter(x => x.id !== d.deltest); save(); return render(); }
+  if (d.move) { const t = today(), m = (state.moves[t] || [false, false, false]).slice(); m[+d.move] = !m[+d.move]; state.moves[t] = m; save(); return render(); }
+  if (b.id === 'copyBk') { navigator.clipboard.writeText(JSON.stringify(state)).then(() => toast('Backup copied'), () => { $('#bk').value = JSON.stringify(state); toast('Select the text above and copy it'); }); return; }
+  if (b.id === 'restore') { try { const s = normalize(JSON.parse($('#bk').value)); if (!s.profile) throw 0; state = s; save(); toast('Backup restored'); go('home'); } catch (err) { toast('That backup could not be read'); } return; }
+  if (b.id === 'reset1') { $('#reset2').classList.remove('hidden'); b.classList.add('hidden'); return; }
+  if (b.id === 'reset2') { state = normalize(null); save(); view = 'onboard'; render(); return; }
+});
+$('#sbg').addEventListener('click', closeSheet);
+async function uploadProof(file) {
+  if (!file || !assets) return null;
+  if (file.size > 20 * 1024 * 1024) { toast('That file is over 20 MB'); return null; }
+  toast('Uploading proof…');
+  try { const up = await assets.upload(file); return { id: up.id, type: file.type || '' }; }
+  catch (e) { toast('Upload failed. Try a smaller photo.'); return null; }
+}
+$('#proofPick').addEventListener('change', async e => {
+  const inp = e.target, f = inp.files && inp.files[0], r = state.readings.find(x => x.id === inp.dataset.rid);
+  if (!f || !r) return;
+  const up = await uploadProof(f);
+  if (up) { r.proofId = up.id; r.proofType = up.type; save(); toast('Proof sent for review'); render(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheetOpen) closeSheet(); });
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target, val = id => (f.querySelector('#' + id) || {}).value;
+  if (f.id === 'fOnboard') {
+    const y = +val('oYear'), cy = new Date().getFullYear();
+    if (!(y > cy - 100 && y <= cy - 18)) return toast('Enter a birth year for an adult');
+    state.profile = { name: val('oName').trim().slice(0, 30), birthYear: y, sex: val('oSex'), city: val('oCity').trim().slice(0, 40), twin: val('oTwin').trim().slice(0, 40) };
+    save(); if (mcp || standalone) startSoundtrack(); logPillar = 'cardio'; go('log'); toast('Now log your first pillar'); return;
+  }
+  if (f.id === 'fProfile') {
+    const y = +val('sYear'), cy = new Date().getFullYear();
+    if (!(y > cy - 100 && y <= cy - 18)) return toast('Enter a birth year for an adult');
+    state.profile = { name: val('sName').trim().slice(0, 30), birthYear: y, sex: val('sSex'), city: val('sCity').trim().slice(0, 40), twin: val('sTwin').trim().slice(0, 40) };
+    state.moveNames = [0, 1, 2].map(i => (val('sMove' + i) || '').trim().slice(0, 40) || state.moveNames[i]);
+    save(); toast('Saved'); return go('home');
+  }
+  if (f.id === 'fLog') {
+    const v1 = parseFloat(val('v1')), v2raw = val('v2'), v2 = v2raw === '' || v2raw == null ? null : parseFloat(v2raw);
+    const r = { id: uid(), pillar: logPillar, date: val('lDate'), source: val('lSrc'), note: (val('lNote') || '').trim().slice(0, 120), ts: Date.now() };
+    if (logPillar === 'strength') { r.r = v1; r.l = v2; }
+    else if (logPillar === 'sleep') r.v = +(v1 + (v2 || 0) / 60).toFixed(3);
+    else if (logPillar === 'perform') r.v = Math.round(v1 * 60 + (v2 || 0));
+    else { r.v = v1; if (logPillar === 'recovery' && v2) r.hrv = Math.round(v2); }
+    const pf = f.querySelector('#lProof'), file = pf && pf.files && pf.files[0];
+    state.readings.push(r); save();
+    if (file) uploadProof(file).then(up => { if (up) { r.proofId = up.id; r.proofType = up.type; save(); toast('Proof sent for review'); } });
+    const n = scoreAt(today()).n, missing = PILLARS.find(p => !latest(p.id));
+    if (n < 3 && missing) { logPillar = missing.id; toast('Saved. ' + (3 - n) + ' more to unlock your score'); return render(); }
+    toast('Saved · ' + PID[r.pillar].name + ' ' + pct(r) + (r.pillar === 'sleep' ? '/100' : 'th percentile'));
+    played = false; return go('home');
+  }
+  if (f.id === 'fTest') {
+    state.tests.push({ id: uid(), pillar: val('tPillar'), date: val('tDate'), title: val('tTitle').trim().slice(0, 40), target: val('tTarget').trim().slice(0, 20) });
+    save(); toast('Test added'); return render();
+  }
+});
+
+boot();
+}
+</script>
+</body>
+</html>
