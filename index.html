@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0E1114">
+<meta name="theme-color" content="#120D0B">
 <meta name="apple-mobile-web-app-title" content="RNKED">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -14,88 +14,111 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a private athletic passport — confident, sparse, earned.
-   IDEA: a race bib / scoreboard: one big number you earned this week.
-   PICTURE: the score ring that fills and counts up on open.
-   COLOUR and TYPE: night ink #0E1114, bone #F6F5F1, cobalt #1F4FD8; Barlow Condensed italic + Inter.
-   LAYOUT: one phone column, bottom tabs, dark reveal then light working screens. */
-:root{color-scheme:light dark;--bg:light-dark(#F6F5F1,#0B0E11);--card:light-dark(#FFFFFF,#161B21);--line:light-dark(#E6E3DC,#262C33);--ink:light-dark(#12161A,#F2F3F4);--mute:light-dark(#5A6068,#AEB4BB);--soft:light-dark(#EFECE6,#1F252C);--tint:light-dark(#EEF1FB,#1A2540);--blue:#1F4FD8;--blue2:#4C7BFF;--night:#0E1114;--warn:light-dark(#A0522D,#F2B48C)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: warm, alive, a little addictive. The clubhouse, not the lab.
+   IDEA: a live ladder of real people your age; something new drops three times a day.
+   PSYCHOLOGY (from Reddit/forum research): "good for my age?" -> every fact is vs people your age;
+   a face to beat -> the next rung, in people; morning verdict -> one line + song;
+   guardrail (orthosomnia) -> rank only moves on check-ins, never on noise.
+   COLOUR and TYPE: ember night #120D0B, cream #F7EFE6, ember #FF6A3D to gold #FFB547; Barlow Condensed italic + Inter. */
+:root{color-scheme:dark;--bg:#120D0B;--card:#1C1512;--line:#33271F;--ink:#F7EFE6;--mute:#BDAB9C;--soft:#2A201B;--tint:#2E1B12;--blue:#FF6A3D;--blue2:#FFB547;--night:#120D0B;--warn:#FFB547;--glow:linear-gradient(120deg,#FF6A3D,#FFB547)}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;background:#120D0B}
+body{background:radial-gradient(140% 52% at 50% -6%,#55220F 0%,#2A140C 36%,#120D0B 68%) no-repeat,#120D0B;min-height:100dvh}
 button,input,select,textarea{font:inherit;color:inherit}
-.app{max-width:480px;margin:0 auto;min-height:100dvh;position:relative;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.app{max-width:480px;margin:0 auto;min-height:100dvh;position:relative;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 .disp{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;text-transform:uppercase;line-height:.9;letter-spacing:.005em}
 .num{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:700;line-height:.95}
 .lab{font-size:13px;font-weight:600;color:var(--mute)}
 .wrap{padding:16px}
 .head{display:flex;justify-content:space-between;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 16px 6px 20px;gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px}
 .stack{display:flex;flex-direction:column;gap:12px}
 .row{display:flex;align-items:center;gap:12px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.btn{height:50px;border-radius:25px;border:0;background:var(--blue);color:#fff;font-weight:700;padding:0 20px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn{height:50px;border-radius:25px;border:0;background:var(--glow);color:#1A0E08;font-weight:800;padding:0 20px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
 .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
-.btn.light{background:#fff;color:#12161A}
+.btn.light{background:#F7EFE6;color:#1A0E08}
 .btn.sm{height:40px;border-radius:20px;padding:0 14px;font-size:14px}
-.btn:focus-visible,.chip:focus-visible,.tab:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}
-.chip{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer;padding:0 10px}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:focus-visible,.chip:focus-visible,.tab:focus-visible,.sx:focus-visible,.cover:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}
+.chip{min-height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:14px;cursor:pointer;padding:0 16px}
+.chip[aria-pressed=true]{background:#F7EFE6;color:#1A0E08;border-color:#F7EFE6}
 .field{display:flex;flex-direction:column;gap:6px}
 .field label{font-size:13px;font-weight:600;color:var(--mute)}
-input,select,textarea{height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px;width:100%}
+input,select,textarea{height:48px;border-radius:12px;border:1px solid var(--line);background:#1C1512;padding:0 14px;font-size:16px;width:100%}
 textarea{height:120px;padding:12px;font-size:13px;font-family:ui-monospace,Menlo,monospace}
-.bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.bar>i{display:block;height:100%;background:var(--blue);border-radius:3px}
-.pill{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:15px;font-size:13px;font-weight:700;background:var(--blue);color:#fff;white-space:nowrap}
+.bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.bar>i{display:block;height:100%;background:var(--glow);border-radius:3px}
+.pill{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:15px;font-size:13px;font-weight:800;background:var(--glow);color:#1A0E08;white-space:nowrap}
 .note{font-size:12px;color:var(--mute);line-height:1.45}
-.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;height:calc(76px + env(safe-area-inset-bottom));padding:6px 12px env(safe-area-inset-bottom);background:light-dark(#fff,#11151A);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));z-index:20}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;height:calc(78px + env(safe-area-inset-bottom));padding:6px 10px env(safe-area-inset-bottom);background:rgba(20,14,11,.88);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));z-index:20}
 .tab{border:0;background:none;color:var(--mute);font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
-.tab[aria-current=page]{color:var(--ink);font-weight:700}
+.tab[aria-current=page]{color:var(--ink);font-weight:800}
 .tab svg{width:24px;height:24px}
-/* reveal */
-.reveal{background:var(--night);color:#fff;min-height:calc(100dvh - 76px - env(safe-area-inset-bottom));display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 22px 22px}
-.ringbox{position:relative;width:min(280px,72vw);aspect-ratio:280/236;align-self:center;margin-top:8px;border:0;background:none;color:#fff;cursor:pointer;padding:0}
-.ringbox svg{position:absolute;inset:0;width:100%;height:auto}
-.ringbox .c{position:absolute;inset:18% 0 auto;display:flex;flex-direction:column;align-items:center}
-.score{font-size:clamp(96px,30vw,128px)}
+.tab .plus{width:44px;height:44px;border-radius:22px;background:var(--glow);color:#1A0E08;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 22px rgba(255,106,61,.35)}
+.reveal{color:var(--ink);min-height:calc(100dvh - 78px - env(safe-area-inset-bottom));display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 22px 22px}
+.ringbox{position:relative;width:min(250px,64vw);aspect-ratio:280/236;align-self:center;margin-top:6px;border:0;background:none;color:#fff;cursor:pointer;padding:0}
+.ringbox svg{position:absolute;inset:0;width:100%;height:auto;overflow:visible}
+.ringbox .c{position:absolute;inset:17% 0 auto;display:flex;flex-direction:column;align-items:center}
+.score{font-size:clamp(88px,26vw,116px);font-weight:800}
 .fade{opacity:0;transform:translateY(10px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
 .on .fade{opacity:1;transform:none}
-.pbars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:20px}
-.pbar{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;color:#D5D8DC;cursor:pointer;padding:0;font-size:10px;font-weight:600}
-.pbar .t{width:100%;height:64px;border-radius:8px;background:#1C2127;position:relative;overflow:hidden}
-.pbar .t i{position:absolute;left:0;right:0;bottom:0;border-radius:8px;background:var(--blue2);height:0;transition:height 1s cubic-bezier(.2,.8,.2,1)}
-.pbar .t.empty{border:1px dashed #3A4048;background:none}
-.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
+.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
 .sheetbg.open{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:50%;bottom:0;width:100%;max-width:480px;max-height:86dvh;overflow-y:auto;background:var(--card);color:var(--ink);border-radius:26px 26px 0 0;padding:10px 18px calc(24px + env(safe-area-inset-bottom));z-index:31;transform:translate(-50%,105%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.sheet{position:fixed;left:50%;bottom:0;width:100%;max-width:480px;max-height:86dvh;overflow-y:auto;background:#1C1512;color:var(--ink);border-radius:26px 26px 0 0;border-top:1px solid var(--line);padding:10px 18px calc(24px + env(safe-area-inset-bottom));z-index:31;transform:translate(-50%,105%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 .sheet.open{transform:translate(-50%,0)}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
 .li{display:flex;align-items:center;gap:12px;min-height:52px;border-top:1px solid var(--line)}
 .dist{display:flex;align-items:flex-end;gap:3px;height:64px}
-.dist i{flex:1;border-radius:3px 3px 0 0;background:#2B3138}
-.trend{display:flex;align-items:flex-end;gap:8px;height:84px}
-.trend i{flex:1;border-radius:6px;background:var(--soft)}
-.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;font-weight:600;z-index:40;opacity:0;transition:opacity .3s;pointer-events:none}
+.dist i{flex:1;border-radius:3px 3px 0 0;background:#33271F}
+.toast{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#F7EFE6;color:#1A0E08;padding:10px 16px;border-radius:20px;font-size:14px;font-weight:700;z-index:40;opacity:0;transition:opacity .3s;pointer-events:none}
 .toast.on{opacity:1}
 .hidden{display:none!important}
-.reveal input,.reveal select{background:#161B21;border-color:#2B3138;color:#fff}
+.reveal input,.reveal select{background:#1C1512;border-color:#3A2A22;color:#fff}
 .bigin{height:84px;font-size:46px;text-align:center;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;border-radius:16px}
-.srcchip{position:relative}.srcchip input{position:absolute;opacity:0;width:1px;height:1px}.srcchip span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;cursor:pointer}.srcchip input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}.srcchip input:focus-visible+span{outline:3px solid var(--blue2)}
-details.more{border-top:1px solid var(--line);padding:4px 0}details.more summary{min-height:44px;display:flex;align-items:center;font-weight:600;font-size:15px;cursor:pointer;color:var(--blue)}
-.beginov{position:fixed;inset:0;z-index:50;background:#0E1114;color:#fff;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:32px;cursor:pointer}
-.stcard{display:flex;align-items:center;gap:12px;background:#161B21;border:1px solid #262C33;border-radius:16px;padding:10px 10px 10px 14px;margin-top:6px;color:#fff}
-.eq{display:flex;align-items:flex-end;gap:3px;height:22px;width:22px;flex:none}.eq i{flex:1;background:#4C7BFF;border-radius:2px;height:30%;animation:eq 1s ease-in-out infinite}
+.srcchip{position:relative}.srcchip input{position:absolute;opacity:0;width:1px;height:1px}.srcchip span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;cursor:pointer}.srcchip input:checked+span{background:#F7EFE6;color:#1A0E08;border-color:#F7EFE6}.srcchip input:focus-visible+span{outline:3px solid var(--blue2)}
+details.more{border-top:1px solid var(--line);padding:4px 0}details.more summary{min-height:44px;display:flex;align-items:center;font-weight:700;font-size:15px;cursor:pointer;color:var(--blue2)}
+.beginov{position:fixed;inset:0;z-index:50;background:radial-gradient(120% 70% at 50% 0%,#5A2410,#120D0B 70%);color:#fff;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:32px;cursor:pointer}
+.stcard{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:10px 10px 10px 14px;margin-top:6px;color:#fff}
+.eq{display:flex;align-items:flex-end;gap:3px;height:22px;width:22px;flex:none}.eq i{flex:1;background:#FFB547;border-radius:2px;height:30%;animation:eq 1s ease-in-out infinite}
 .eq i:nth-child(2){animation-delay:-.4s}.eq i:nth-child(3){animation-delay:-.7s}.eq i:nth-child(4){animation-delay:-.2s}
 @keyframes eq{0%,100%{height:25%}50%{height:100%}}
+/* live layer */
+.live{display:inline-flex;align-items:center;gap:7px;font-size:11px;font-weight:800;letter-spacing:.14em;color:#FFB547}
+.live i{width:7px;height:7px;border-radius:4px;background:#FF6A3D;animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,106,61,.65)}70%{box-shadow:0 0 0 9px rgba(255,106,61,0)}100%{box-shadow:0 0 0 0 rgba(255,106,61,0)}}
+.tick{min-height:50px;margin:14px auto 0;max-width:330px;text-align:center;font-size:16px;color:#EADBCB;transition:opacity .35s}
+.tick b{color:#fff;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-size:26px;font-weight:800}
+.kick{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#FFB547}
+.drop{position:relative;border-radius:26px;padding:20px;background:linear-gradient(160deg,#341A0F,#1C1512 62%);border:1px solid #42301F;overflow:hidden;color:var(--ink)}
+.drop::before{content:'';position:absolute;right:-70px;top:-90px;width:240px;height:240px;background:radial-gradient(circle,rgba(255,106,61,.38),transparent 65%);pointer-events:none}
+.drop .dbig{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;font-size:clamp(56px,18vw,80px);line-height:.92;text-transform:uppercase;margin-top:12px;transition:filter .8s ease,opacity .8s ease;overflow-wrap:anywhere}
+.drop .dline{margin-top:8px;color:#EADBCB;font-size:16px;transition:filter .8s ease,opacity .8s ease}
+.drop.sealed .dbig,.drop.sealed .dline{filter:blur(16px);opacity:.55}
+.drop.small{padding:16px;border-radius:20px}.drop.small .dbig{font-size:40px}
+.cover{position:absolute;inset:0;border:0;background:none;cursor:pointer;z-index:2;border-radius:inherit}
+.reveal-hint{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-weight:800;font-size:15px;z-index:1;pointer-events:none}
+.new{display:inline-flex;height:22px;padding:0 9px;border-radius:11px;background:#FF6A3D;color:#1A0E08;font-size:11px;font-weight:800;letter-spacing:.06em;align-items:center}
+.six{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sx{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:12px;text-align:left;cursor:pointer;color:var(--ink);min-height:96px;display:flex;flex-direction:column;justify-content:space-between}
+.sx .num{font-size:34px;font-weight:800}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:10px 4px 0}
+.sec h2{margin:0;font-size:24px}
+.lad input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;border:0;padding:0;margin:14px 0 4px}
+.lad input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,#3A2A22,#FF6A3D 70%,#FFB547)}
+.lad input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(90deg,#3A2A22,#FF6A3D 70%,#FFB547)}
+.lad input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border-radius:16px;background:#F7EFE6;margin-top:-11px;box-shadow:0 0 0 7px rgba(255,106,61,.3)}
+.lad input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:16px;background:#F7EFE6;border:0;box-shadow:0 0 0 7px rgba(255,106,61,.3)}
+.lr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 0;border-top:1px solid var(--line)}
+.ok{color:#FFB547;font-weight:800}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div class="app" id="app"><div class="wrap" style="padding-top:40vh;text-align:center"><div class="disp" style="font-size:40px">RNKED</div><p class="note">Loading your passport…</p></div></div>
 <nav class="nav hidden" id="nav" aria-label="Main">
-<button class="tab" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.6 17.6a8.5 8.5 0 1 1 12.8 0"/><path d="M12 12l3-3"/></svg>Today</button>
-<button class="tab" data-go="crew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><circle cx="16.5" cy="9" r="3"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M14 14.2a5.5 5.5 0 0 1 7.5 5.8"/></svg>Crew</button>
+<button class="tab" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.6 17.6a8.5 8.5 0 1 1 12.8 0"/><path d="M12 12l3-3"/></svg>Now</button>
+<button class="tab" data-go="ladder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v18M17 3v18M7 7h10M7 12h10M7 17h10"/></svg>Ladder</button>
+<button class="tab" data-go="checkin" aria-label="Check in"><span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button>
 <button class="tab" data-go="you"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>You</button>
 </nav>
 <div class="sheetbg" id="sbg"></div>
@@ -168,13 +191,20 @@ function interp(v, pts) {
 function age() { return state.profile ? new Date().getFullYear() - (+state.profile.birthYear) : 32; }
 function sexKey() { return state.profile && state.profile.sex === 'f' ? 'f' : 'm'; }
 function rawValue(r) { return r.pillar === 'strength' ? ((+r.r || 0) + (+r.l || 0)) * 2.20462 : +r.v; }
-function pct(r) {
-  if (!r) return null;
-  if (r.pillar === 'sleep') return Math.round(Math.max(1, Math.min(99, interp(+r.v, SLEEP_RULE.map(([h, sc]) => [sc, h])))));
-  const ref = REF[r.pillar], band = ref.band(age()), pts = ref.bands[sexKey()][band];
-  let p = interp(rawValue(r), pts);
+function pctAt(pid, raw, a) {
+  const ref = REF[pid], pts = ref.bands[sexKey()][ref.band(a == null ? age() : a)];
+  let p = interp(raw, pts);
   if (ref.better === 'low') p = 100 - p;
   return Math.round(Math.max(1, Math.min(99, p)));
+}
+function valueAt(pid, p, a) {
+  const ref = REF[pid], pts = ref.bands[sexKey()][ref.band(a == null ? age() : a)];
+  return interp(ref.better === 'low' ? 100 - p : p, pts.map(([q, x]) => [x, q]));
+}
+function pct(r, a) {
+  if (!r) return null;
+  if (r.pillar === 'sleep') return Math.round(Math.max(1, Math.min(99, interp(+r.v, SLEEP_RULE.map(([h, sc]) => [sc, h])))));
+  return pctAt(r.pillar, rawValue(r), a);
 }
 function groupLabel(pid) {
   if (pid === 'sleep') return 'RNKED sleep rule';
@@ -188,8 +218,10 @@ function fmtVal(r) {
   if (r.pillar === 'strength') return String(Math.round((+r.r || 0) + (+r.l || 0)));
   return String(+r.v);
 }
+const EXPIRE = 180;
 function latest(pid, asOf) {
-  const rs = state.readings.filter(r => r.pillar === pid && r.date <= (asOf || '9999')).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : (b.ts || 0) - (a.ts || 0));
+  const lo = addDays(asOf || today(), -EXPIRE);
+  const rs = state.readings.filter(r => r.pillar === pid && r.date <= (asOf || '9999') && r.date >= lo).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : (b.ts || 0) - (a.ts || 0));
   return rs[0] || null;
 }
 function scoreAt(asOf) {
@@ -307,7 +339,7 @@ async function toggleRespect(u) {
 
 /* ---------- crew view ---------- */
 const INVITE_URL = 'https://claude.ai/artifact/KwEZpNFWvMgV8JYnZRuCDA';
-function avatar(name, size) { const n = String(name || '?').trim(); return `<span aria-hidden="true" style="width:${size}px;height:${size}px;border-radius:${size / 2}px;background:#3A4048;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:${Math.round(size * .4)}px;flex:none">${esc(n.charAt(0).toUpperCase())}</span>`; }
+function avatar(name, size) { const n = String(name || '?').trim(); return `<span aria-hidden="true" style="width:${size}px;height:${size}px;border-radius:${size / 2}px;background:#4A3528;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:${Math.round(size * .4)}px;flex:none">${esc(n.charAt(0).toUpperCase())}</span>`; }
 function vCrew() {
   if (mode !== 'cloud') return `<div class="head"><h1 class="disp" style="font-size:40px;margin:0">Crew</h1></div><div class="wrap"><div class="card stack" style="text-align:center"><div class="disp" style="font-size:28px">Sign in to join</div><p class="note" style="margin:0">Open RNKED while signed in to Claude to see the founding crew.</p></div></div>`;
   const ids = Object.keys(crew).filter(u => crew[u] && crew[u].score != null);
@@ -326,7 +358,7 @@ function vCrew() {
   return `<div class="head"><h1 class="disp" style="font-size:40px;margin:0">Crew</h1><span class="note">${ids.length} of 20 founding spots</span></div>
   <div class="wrap stack" style="padding-top:6px">
    ${!state.crewOn ? `<div class="card stack"><div style="font-weight:700">You’re hidden from the board</div><p class="note" style="margin:0">Turn on crew visibility to rank with everyone else.</p><button class="btn" data-crewon>Join the board</button></div>` : ''}
-   ${equals.length ? `<div style="background:var(--night);color:#fff;border-radius:20px;padding:16px"><div style="font-size:12px;font-weight:600;color:#AEB4BB">Your equals · within 3 points</div>${equals.map(u => `<button class="row" data-member="${esc(u)}" style="width:100%;margin-top:10px;background:#161B21;border:1px solid #262C33;border-radius:14px;padding:10px 12px;color:#fff;cursor:pointer;text-align:left">${avatar(crew[u].name, 34)}<span style="flex:1"><span style="display:block;font-weight:700">${esc(crew[u].name)}</span><span style="font-size:12px;color:#AEB4BB">${esc(crew[u].tier || '')} · ${crew[u].score - myScore === 0 ? 'level with you' : (crew[u].score > myScore ? '+' : '−') + Math.abs(crew[u].score - myScore) + ' vs you'}</span></span><span class="num" style="font-size:26px;font-weight:800">${crew[u].score}</span></button>`).join('')}</div>` : ''}
+   ${equals.length ? `<div style="background:var(--night);color:#fff;border-radius:20px;padding:16px"><div style="font-size:12px;font-weight:600;color:#BDAB9C">Your equals · within 3 points</div>${equals.map(u => `<button class="row" data-member="${esc(u)}" style="width:100%;margin-top:10px;background:#1C1512;border:1px solid #33271F;border-radius:14px;padding:10px 12px;color:#fff;cursor:pointer;text-align:left">${avatar(crew[u].name, 34)}<span style="flex:1"><span style="display:block;font-weight:700">${esc(crew[u].name)}</span><span style="font-size:12px;color:#BDAB9C">${esc(crew[u].tier || '')} · ${crew[u].score - myScore === 0 ? 'level with you' : (crew[u].score > myScore ? '+' : '−') + Math.abs(crew[u].score - myScore) + ' vs you'}</span></span><span class="num" style="font-size:26px;font-weight:800">${crew[u].score}</span></button>`).join('')}</div>` : ''}
    <div class="card" style="padding-bottom:4px"><div class="row" style="justify-content:space-between;margin-bottom:4px"><span class="lab">The board</span><span class="note">Score · this week</span></div>${ranked.length ? ranked.map(row).join('') : '<p class="note">No one has ranked yet. You could be first.</p>'}</div>
    ${feedHtml ? `<div class="card"><span class="lab">Moves</span>${feedHtml}</div>` : ''}
    <div class="card stack"><div style="font-weight:700">Invite someone</div><p class="note" style="margin:0">${isOwner ? 'Copy the link, then add them as a Contributor from the Share menu so they can open it and rank.' : 'Copy the link and send it. The founder adds new members.'}</p><button class="btn ghost" data-invite>Copy invite</button></div>
@@ -351,34 +383,34 @@ async function drawCard() {
   const g = cv.getContext('2d');
   const t = today(), s = scoreAt(t), prev = scoreAt(addDays(t, -7)), vc = verifiedCount(), ct = claimed(s.score, vc);
   const BC = '"Barlow Condensed", Impact, sans-serif', IN = 'Inter, system-ui, sans-serif';
-  g.fillStyle = '#0E1114'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#120D0B'; g.fillRect(0, 0, W, H);
   g.fillStyle = '#fff'; g.font = `italic 800 64px ${BC}`; g.textBaseline = 'alphabetic'; g.fillText('RNKED', 80, 150);
-  g.fillStyle = '#AEB4BB'; g.font = `600 30px ${IN}`; g.textAlign = 'right'; g.fillText(((state.profile.city || 'Austin') + ' · founding crew').toUpperCase(), W - 80, 146); g.textAlign = 'left';
+  g.fillStyle = '#BDAB9C'; g.font = `600 30px ${IN}`; g.textAlign = 'right'; g.fillText(((state.profile.city || 'Austin') + ' · founding crew').toUpperCase(), W - 80, 146); g.textAlign = 'left';
   const cx = 540, cy = 690, R = 320;
   g.lineCap = 'round'; g.lineWidth = 36;
-  g.strokeStyle = '#232931'; g.beginPath(); g.arc(cx, cy, R, Math.PI * .75, Math.PI * 2.25); g.stroke();
-  g.strokeStyle = '#4C7BFF'; g.beginPath(); g.arc(cx, cy, R, Math.PI * .75, Math.PI * .75 + Math.PI * 1.5 * (s.score || 0) / 100); g.stroke();
+  g.strokeStyle = '#2A201B'; g.beginPath(); g.arc(cx, cy, R, Math.PI * .75, Math.PI * 2.25); g.stroke();
+  g.strokeStyle = '#FF6A3D'; g.beginPath(); g.arc(cx, cy, R, Math.PI * .75, Math.PI * .75 + Math.PI * 1.5 * (s.score || 0) / 100); g.stroke();
   g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = `italic 800 340px ${BC}`; g.fillText(String(s.score), cx, cy + 110);
   const d = s.score != null && prev.score != null ? s.score - prev.score : null;
-  if (d) { const txt = (d > 0 ? '▲ ' : '▼ ') + Math.abs(d) + ' THIS WEEK'; g.font = `700 34px ${IN}`; const w = g.measureText(txt).width + 56; g.fillStyle = '#1F4FD8'; roundRect(g, cx - w / 2, cy + 160, w, 64, 32); g.fill(); g.fillStyle = '#fff'; g.fillText(txt, cx, cy + 204); }
+  if (d) { const txt = (d > 0 ? '▲ ' : '▼ ') + Math.abs(d) + ' THIS WEEK'; g.font = `700 34px ${IN}`; const w = g.measureText(txt).width + 56; g.fillStyle = '#FF6A3D'; roundRect(g, cx - w / 2, cy + 160, w, 64, 32); g.fill(); g.fillStyle = '#fff'; g.fillText(txt, cx, cy + 204); }
   g.font = `italic 800 150px ${BC}`; g.fillStyle = '#fff'; g.fillText((ct ? ct[0] : 'Unranked').toUpperCase(), cx, 1190);
   const best = PILLARS.map(p => ({ p, r: latest(p.id) })).filter(x => x.r && state.publicPillars[x.p.id] !== false && x.p.id !== 'sleep').map(x => ({ ...x, v: pct(x.r), tr: trustOf(x.r) })).sort((a, b) => (b.tr === 'verified') - (a.tr === 'verified') || b.v - a.v)[0];
-  if (best) { g.font = `600 40px ${IN}`; g.fillStyle = '#D5D8DC'; g.fillText(`Top ${Math.max(1, 100 - best.v)}% ${best.p.metric} · ${groupLabel(best.p.id).replace(', U.S. 5K finishers', '').replace(', U.S.', '')}`, cx, 1268); if (best.tr === 'verified') { g.fillStyle = '#8FB0FF'; g.font = `700 34px ${IN}`; g.fillText('✓ VERIFIED', cx, 1322); } }
+  if (best) { g.font = `600 40px ${IN}`; g.fillStyle = '#EADBCB'; g.fillText(`Top ${Math.max(1, 100 - best.v)}% ${best.p.metric} · ${groupLabel(best.p.id).replace(', U.S. 5K finishers', '').replace(', U.S.', '')}`, cx, 1268); if (best.tr === 'verified') { g.fillStyle = '#FFB547'; g.font = `700 34px ${IN}`; g.fillText('✓ VERIFIED', cx, 1322); } }
   g.textAlign = 'left';
   const rows = PILLARS.filter(p => latest(p.id) && state.publicPillars[p.id] !== false);
   let y = 1410;
   for (const p of rows.slice(0, 6)) {
     const r = latest(p.id), v = pct(r), tr = trustOf(r);
     g.fillStyle = '#fff'; g.font = `700 34px ${IN}`; g.fillText(p.name, 80, y + 12);
-    g.fillStyle = '#232931'; roundRect(g, 380, y - 10, 480, 16, 8); g.fill();
-    g.fillStyle = tr === 'verified' ? '#4C7BFF' : '#6B7078'; roundRect(g, 380, y - 10, 480 * v / 100, 16, 8); g.fill();
+    g.fillStyle = '#2A201B'; roundRect(g, 380, y - 10, 480, 16, 8); g.fill();
+    g.fillStyle = tr === 'verified' ? '#FF6A3D' : '#6B7078'; roundRect(g, 380, y - 10, 480 * v / 100, 16, 8); g.fill();
     g.fillStyle = '#fff'; g.font = `italic 700 48px ${BC}`; g.textAlign = 'right'; g.fillText(String(v), W - 120, y + 16);
-    g.fillStyle = tr === 'verified' ? '#8FB0FF' : '#3A4048'; g.font = `700 34px ${IN}`; g.fillText(tr === 'verified' ? '✓' : '·', W - 80, y + 14); g.textAlign = 'left';
+    g.fillStyle = tr === 'verified' ? '#FFB547' : '#4A3528'; g.font = `700 34px ${IN}`; g.fillText(tr === 'verified' ? '✓' : '·', W - 80, y + 14); g.textAlign = 'left';
     y += 64;
   }
   const tt = state.shareSound ? todaysTrack() : null;
-  if (tt) { g.fillStyle = '#8FB0FF'; g.font = `600 30px ${IN}`; g.textAlign = 'left'; const line = '♪ ' + tt.name + (tt.artist ? ' · ' + tt.artist : ''); g.fillText(line.length > 52 ? line.slice(0, 51) + '…' : line, 80, H - 140); }
-  g.fillStyle = '#AEB4BB'; g.font = `600 30px ${IN}`; g.textAlign = 'left'; g.fillText((state.profile.name || '') + (state.profile.twin ? ' · Twin City ' + state.profile.twin : ''), 80, H - 90);
+  if (tt) { g.fillStyle = '#FFB547'; g.font = `600 30px ${IN}`; g.textAlign = 'left'; const line = '♪ ' + tt.name + (tt.artist ? ' · ' + tt.artist : ''); g.fillText(line.length > 52 ? line.slice(0, 51) + '…' : line, 80, H - 140); }
+  g.fillStyle = '#BDAB9C'; g.font = `600 30px ${IN}`; g.textAlign = 'left'; g.fillText((state.profile.name || '') + (state.profile.twin ? ' · Twin City ' + state.profile.twin : ''), 80, H - 90);
   g.textAlign = 'right'; g.fillText('Percentiles vs U.S. reference data', W - 80, H - 90);
   return new Promise(res => cv.toBlob(b => res(b), 'image/png'));
 }
@@ -479,11 +511,11 @@ function soundtrackCard() {
   if (state.soundOn === false) return '';
   const t = todaysTrack();
   const eq = `<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`;
-  if (t) return `<div class="stcard">${eq}<div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:600;color:#8FB0FF">On repeat · today’s track</div><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.name)}</div><div style="font-size:12px;color:#AEB4BB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.artist)}</div></div><button class="btn sm ghost" id="stNext" aria-label="Next track" style="color:#fff;border-color:#3A4048;width:40px;padding:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5l10 7-10 7zM17 5h2v14h-2z"/></svg></button>${standalone && spPlayer && spReady ? `<button class="btn sm" id="stToggle">${spPlaying ? 'Pause' : 'Play'}</button>` : `<a class="btn sm" href="${esc(t.url)}" target="_blank" rel="noopener" style="text-decoration:none">Play</a>`}</div>`;
+  if (t) return `<div class="stcard">${eq}<div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:600;color:#FFB547">On repeat · today’s track</div><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.name)}</div><div style="font-size:12px;color:#BDAB9C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.artist)}</div></div><button class="btn sm ghost" id="stNext" aria-label="Next track" style="color:#fff;border-color:#4A3528;width:40px;padding:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5l10 7-10 7zM17 5h2v14h-2z"/></svg></button>${standalone && spPlayer && spReady ? `<button class="btn sm" id="stToggle">${spPlaying ? 'Pause' : 'Play'}</button>` : `<a class="btn sm" href="${esc(t.url)}" target="_blank" rel="noopener" style="text-decoration:none">Play</a>`}</div>`;
   if ((!mcp && !standalone) || stStatus === 'off') return '';
   const msg = { loading: 'Finding your soundtrack…', add: 'Add Spotify in claude.ai Settings → Connectors to get your soundtrack.', reauth: 'Reconnect Spotify in claude.ai Settings → Connectors.', allow: 'Let RNKED read your Spotify listening to pick today’s track.', empty: 'Spotify didn’t return any most-played tracks yet.', error: 'Spotify didn’t answer. Try again in a moment.', idle: 'Your soundtrack loads from Spotify.', needid: 'Add your Spotify Client ID to switch on your soundtrack (see setup).', login: 'Connect Spotify and your on-repeat song plays here every morning.', premium: 'Playing inside RNKED needs Spotify Premium on this account.', unsupported: 'This browser can’t play Spotify here. Tap Play to open it in Spotify.' }[stStatus] || '';
   const btn = stStatus === 'allow' || stStatus === 'error' || stStatus === 'empty' || stStatus === 'login' ? `<button class="btn sm" id="stConnect">${stStatus === 'allow' || stStatus === 'login' ? 'Connect' : 'Retry'}</button>` : '';
-  return `<div class="stcard">${eq}<div style="flex:1;font-size:13px;color:#D5D8DC">${esc(msg)}</div>${btn}</div>`;
+  return `<div class="stcard">${eq}<div style="flex:1;font-size:13px;color:#EADBCB">${esc(msg)}</div>${btn}</div>`;
 }
 function refreshSoundtrackCard() { const el = $('#stSlot'); if (el) el.innerHTML = soundtrackCard(); }
 
@@ -586,7 +618,7 @@ function beginRitual() {
 
 /* ---------- state & storage ---------- */
 const LS = 'rnked.v1';
-let state = { profile: null, readings: [], moves: {}, moveNames: ['Morning reading synced', 'Zone 2 · 45 minutes', 'Lights out by 10:30'], tests: [], updatedAt: 0, crewOn: true, publicPillars: { body: false }, events: [], seenVerified: [], lastTier: null, joined: null, soundtrack: null, soundOn: true, shareSound: true };
+let state = { profile: null, readings: [], moves: {}, moveNames: ['Morning reading synced', 'Zone 2 · 45 minutes', 'Lights out by 10:30'], tests: [], updatedAt: 0, crewOn: true, publicPillars: { body: false }, events: [], seenVerified: [], lastTier: null, joined: null, soundtrack: null, soundOn: true, shareSound: true, drops: {} };
 let db = null, docRef = null, mode = 'local', saving = false, pending = false, saveTimer = null;
 function readLocal() { try { const s = localStorage.getItem(LS); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
 function writeLocal() { try { localStorage.setItem(LS, JSON.stringify(state)); } catch (e) {} }
@@ -601,9 +633,9 @@ async function flush() {
   if (pending) { pending = false; flush(); } else publishCrew();
 }
 function normalize(s) {
-  const d = { profile: null, readings: [], moves: {}, moveNames: state.moveNames, tests: [], updatedAt: 0, crewOn: true, publicPillars: { body: false }, events: [], seenVerified: [], lastTier: null, joined: null, soundtrack: null, soundOn: true, shareSound: true };
+  const d = { profile: null, readings: [], moves: {}, moveNames: state.moveNames, tests: [], updatedAt: 0, crewOn: true, publicPillars: { body: false }, events: [], seenVerified: [], lastTier: null, joined: null, soundtrack: null, soundOn: true, shareSound: true, drops: {} };
   if (!s || typeof s !== 'object') return d;
-  return { profile: s.profile || null, readings: Array.isArray(s.readings) ? s.readings.filter(r => r && PID[r.pillar]) : [], moves: s.moves && typeof s.moves === 'object' ? s.moves : {}, moveNames: Array.isArray(s.moveNames) && s.moveNames.length === 3 ? s.moveNames.map(String) : d.moveNames, tests: Array.isArray(s.tests) ? s.tests : [], updatedAt: +s.updatedAt || 0, crewOn: s.crewOn !== false, publicPillars: s.publicPillars && typeof s.publicPillars === 'object' ? s.publicPillars : { body: false }, events: Array.isArray(s.events) ? s.events.slice(-12) : [], seenVerified: Array.isArray(s.seenVerified) ? s.seenVerified : [], lastTier: s.lastTier || null, joined: s.joined || null, soundtrack: s.soundtrack && Array.isArray(s.soundtrack.tracks) ? s.soundtrack : null, soundOn: s.soundOn !== false, shareSound: s.shareSound !== false };
+  return { profile: s.profile || null, readings: Array.isArray(s.readings) ? s.readings.filter(r => r && PID[r.pillar]) : [], moves: s.moves && typeof s.moves === 'object' ? s.moves : {}, moveNames: Array.isArray(s.moveNames) && s.moveNames.length === 3 ? s.moveNames.map(String) : d.moveNames, tests: Array.isArray(s.tests) ? s.tests : [], updatedAt: +s.updatedAt || 0, crewOn: s.crewOn !== false, publicPillars: s.publicPillars && typeof s.publicPillars === 'object' ? s.publicPillars : { body: false }, events: Array.isArray(s.events) ? s.events.slice(-12) : [], seenVerified: Array.isArray(s.seenVerified) ? s.seenVerified : [], lastTier: s.lastTier || null, joined: s.joined || null, soundtrack: s.soundtrack && Array.isArray(s.soundtrack.tracks) ? s.soundtrack : null, soundOn: s.soundOn !== false, shareSound: s.shareSound !== false, drops: s.drops && typeof s.drops === 'object' ? s.drops : {} };
 }
 async function boot() {
   const loc = readLocal();
@@ -638,7 +670,7 @@ async function boot() {
 /* ---------- UI plumbing ---------- */
 let view = 'home', sel = 'cardio', logPillar = 'cardio', played = false, sheetOpen = false;
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2200); }
-function go(v) { v = ({ pillars: 'you', ascend: 'you', log: 'checkin' })[v] || v; view = v; closeSheet(); render(); window.scrollTo(0, 0); }
+function go(v) { v = ({ pillars: 'you', ascend: 'you', log: 'checkin', rank: 'ladder' })[v] || v; view = v; closeSheet(); render(); window.scrollTo(0, 0); }
 function openSheet(html) { const s = $('#sheet'); s.innerHTML = '<div class="grab"></div>' + html; s.classList.add('open'); $('#sbg').classList.add('open'); sheetOpen = true; }
 function closeSheet() { $('#sheet').classList.remove('open'); $('#sbg').classList.remove('open'); sheetOpen = false; }
 function start() { if (!state.profile) view = 'onboard'; render(); }
@@ -647,9 +679,11 @@ function render() {
   const nav = $('#nav');
   nav.classList.toggle('hidden', view === 'onboard' || view === 'checkin');
   for (const b of nav.querySelectorAll('.tab')) b.toggleAttribute('aria-current', false), b.dataset.go === view && b.setAttribute('aria-current', 'page');
-  const html = ({ onboard: vOnboard, home: vHome, crew: vCrew, you: vYou, checkin: vCheckin, settings: vSettings })[view]();
+  const html = ({ onboard: vOnboard, home: vHome, ladder: vLadder, crew: vCrew, you: vYou, checkin: vCheckin, settings: vSettings })[view]();
   $('#app').innerHTML = html;
   if (view === 'home' && !needBegin()) animateHome();
+  if (view === 'home' && justRevealed) { const el = document.querySelector('[data-dk="' + justRevealed + '"]'); justRevealed = null; if (el) requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('sealed'))); }
+  if (view === 'ladder') ladFill();
 }
 
 /* ---------- views ---------- */
@@ -658,13 +692,13 @@ function vOnboard() {
   return `<div class="reveal" style="min-height:100dvh"><div class="disp" style="font-size:22px;letter-spacing:.04em">RNKED</div>
   <div style="flex:1"></div>
   <h1 class="disp" style="font-size:clamp(52px,16vw,72px);margin:0">Health is<br>high status.</h1>
-  <p style="color:#AEB4BB;margin:12px 0 22px">Your score compares six measures of fitness with U.S. reference data for people your age. Start with three.</p>
+  <p style="color:#BDAB9C;margin:12px 0 22px">Your score compares six measures of fitness with U.S. reference data for people your age. Start with three.</p>
   <form id="fOnboard" class="stack">
-   <div class="grid2"><div class="field"><label for="oName" style="color:#AEB4BB">First name</label><input id="oName" required value="${esc(p.name || '')}" autocomplete="given-name"></div>
-   <div class="field"><label for="oYear" style="color:#AEB4BB">Birth year</label><input id="oYear" required inputmode="numeric" pattern="[0-9]{4}" value="${esc(p.birthYear || '')}" placeholder="1994"></div></div>
-   <div class="field"><label for="oSex" style="color:#AEB4BB">Compare me with</label><select id="oSex"><option value="m"${p.sex !== 'f' ? ' selected' : ''}>Men</option><option value="f"${p.sex === 'f' ? ' selected' : ''}>Women</option></select></div>
-   <div class="grid2"><div class="field"><label for="oCity" style="color:#AEB4BB">City</label><input id="oCity" value="${esc(p.city || 'Austin')}"></div>
-   <div class="field"><label for="oTwin" style="color:#AEB4BB">Twin City (hometown)</label><input id="oTwin" value="${esc(p.twin || '')}" placeholder="Optional"></div></div>
+   <div class="grid2"><div class="field"><label for="oName" style="color:#BDAB9C">First name</label><input id="oName" required value="${esc(p.name || '')}" autocomplete="given-name"></div>
+   <div class="field"><label for="oYear" style="color:#BDAB9C">Birth year</label><input id="oYear" required inputmode="numeric" pattern="[0-9]{4}" value="${esc(p.birthYear || '')}" placeholder="1994"></div></div>
+   <div class="field"><label for="oSex" style="color:#BDAB9C">Compare me with</label><select id="oSex"><option value="m"${p.sex !== 'f' ? ' selected' : ''}>Men</option><option value="f"${p.sex === 'f' ? ' selected' : ''}>Women</option></select></div>
+   <div class="grid2"><div class="field"><label for="oCity" style="color:#BDAB9C">City</label><input id="oCity" value="${esc(p.city || 'Austin')}"></div>
+   <div class="field"><label for="oTwin" style="color:#BDAB9C">Twin City (hometown)</label><input id="oTwin" value="${esc(p.twin || '')}" placeholder="Optional"></div></div>
    <button class="btn light" type="submit" style="margin-top:6px">Start my passport</button>
   </form></div>`;
 }
@@ -696,53 +730,213 @@ function insight() {
   return { text: 'You’re at the top tier. Hold it.', tap: true };
 }
 
+/* ---------- people & live layer ---------- */
+/* U.S. resident population by sex and 10-year age group, millions (Census Vintage 2024 estimates, rounded). */
+const COHORT = { m: { 20: 22.8, 30: 23.0, 40: 21.2, 50: 20.5, 60: 19.6, 70: 12.9 }, f: { 20: 21.9, 30: 22.6, 40: 21.3, 50: 21.0, 60: 21.3, 70: 15.2 } };
+const decade = a => Math.min(70, Math.max(20, Math.floor(a / 10) * 10));
+const cohortM = a => COHORT[sexKey()][decade(a == null ? age() : a)];
+const up1 = t => t.charAt(0).toUpperCase() + t.slice(1);
+const people = a => (sexKey() === 'f' ? 'women' : 'men') + (a == null ? ' your age' : ' in their ' + decade(a) + 's');
+const groupName = a => { const d = decade(a == null ? age() : a); return (sexKey() === 'f' ? 'Women ' : 'Men ') + (d === 70 ? '70+' : d + '–' + (d + 9)); };
+function fmtPeople(m) { const n = m * 1e6; if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 1 : 2).replace(/\.?0+$/, '') + 'M'; if (n >= 1e3) return Math.round(n / 1e3) + 'K'; return String(Math.round(n)); }
+const AS_GOOD = { cardio: 'a VO₂ max as high as yours', strength: 'a grip as strong as yours', body: 'body fat as low as yours', recovery: 'a resting heart rate as low as yours', perform: 'a 5K as fast as yours' };
+const WORSE = { cardio: 'a lower VO₂ max than you', strength: 'a weaker grip than you', body: 'more body fat than you', recovery: 'a higher resting heart rate than you' };
+const NOUN = { cardio: 'VO₂ max', strength: 'grip', body: 'body fat', recovery: 'resting heart rate', perform: '5K' };
+const FMT = { cardio: v => v.toFixed(1), strength: v => Math.round(v / 2.20462) + ' kg', body: v => v.toFixed(1) + '%', recovery: v => Math.round(v) + ' bpm', perform: v => mmss(Math.max(0, v)) };
+function gapText(pid, cur, need) {
+  const d = need - cur;
+  if (pid === 'cardio') return 'Raise your VO₂ max by ' + Math.max(0.1, d).toFixed(1);
+  if (pid === 'strength') return 'Add ' + Math.max(1, Math.round(d / 2.20462)) + ' kg to your combined grip';
+  if (pid === 'body') return 'Drop ' + Math.max(0.1, -d).toFixed(1) + ' points of body fat';
+  if (pid === 'recovery') return 'Lower your resting heart rate ' + Math.max(1, Math.round(-d)) + ' bpm';
+  return 'Take ' + mmss(Math.max(1, -d)) + ' off your 5K';
+}
+const peopleAhead = (pid, p) => pid === 'perform' ? null : cohortM() * p / 100;
+function liveFacts() {
+  return PILLARS.filter(x => x.id !== 'sleep').map(x => {
+    const r = latest(x.id); if (!r) return null;
+    const p = pct(r), n = peopleAhead(x.id, p);
+    return n != null ? `${esc(x.name)}: ahead of about <b>${fmtPeople(n)}</b> ${people()}` : `5K: faster than <b>${p}%</b> of ${people()} who race`;
+  }).filter(Boolean);
+}
+/* The age whose typical (median) person matches your number. */
+function equivAge(pid, raw) {
+  const ref = REF[pid], bands = ref.bands[sexKey()], mid = k => ({ '19': 21, '23': 26 })[k] || (+k + 5);
+  const L = Object.keys(bands).map(k => [mid(k), interp(50, bands[k].map(([q, x]) => [x, q]))]).sort((a, b) => a[0] - b[0]);
+  const better = (a, b) => ref.better === 'high' ? a >= b : a <= b;
+  if (better(raw, L[0][1])) return { lt: L[0][0] };
+  if (!better(raw, L[L.length - 1][1])) return { gt: L[L.length - 1][0] };
+  for (let i = 0; i < L.length - 1; i++) { const [a0, m0] = L[i], [a1, m1] = L[i + 1]; if (raw >= Math.min(m0, m1) && raw <= Math.max(m0, m1)) return { age: Math.round(a0 + (raw - m0) * (a1 - a0) / (m1 - m0)) }; }
+  return { age: age() };
+}
+
+/* ---------- drops: three a day, gone at midnight ---------- */
+const SLOTS = [7, 12, 19];
+function dropSlot(d) { d = d || new Date(); const h = d.getHours() + d.getMinutes() / 60; let k = -1; SLOTS.forEach((x, i) => { if (h >= x) k = i; }); return k; }
+function nextDropAt() { const d = new Date(), k = dropSlot(d), n = new Date(d); if (k < SLOTS.length - 1) n.setHours(SLOTS[k + 1], 0, 0, 0); else { n.setDate(n.getDate() + 1); n.setHours(SLOTS[0], 0, 0, 0); } return n; }
+function untilText(t) { const m = Math.max(1, Math.ceil((t - Date.now()) / 6e4)); return m >= 60 ? Math.floor(m / 60) + 'h ' + pad(m % 60) + 'm' : m + 'm'; }
+const slotLabel = i => { const h = SLOTS[i]; return (h % 12 || 12) + (h < 12 ? ' AM' : ' PM'); };
+function hashStr(t) { let h = 2166136261; for (const c of t) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function dropPool() {
+  const out = [], t = today(), s = scoreAt(t).score, man = sexKey() === 'f' ? 'woman' : 'man';
+  for (const pid of ['cardio', 'perform']) {
+    const r = latest(pid); if (!r) continue;
+    const e = equivAge(pid, rawValue(r));
+    out.push({ id: 'age-' + pid, kick: pid === 'cardio' ? 'Heart age' : 'Leg age', big: e.lt ? 'Under ' + e.lt : e.gt ? 'Over ' + e.gt : String(e.age),
+      line: e.lt ? `Your ${pid === 'cardio' ? 'VO₂ max beats' : '5K beats'} the typical ${man} in their early 20s. You’re ${age()}.` : e.gt ? `Your ${pid === 'cardio' ? 'VO₂ max' : '5K'} trails the typical ${man} your age. Room to climb.` : `Your ${pid === 'cardio' ? 'VO₂ max' : '5K'} matches the typical ${man} aged ${e.age}. You’re ${age()}.`, cta: { label: 'Update ' + PID[pid].name.toLowerCase(), logp: pid } });
+  }
+  for (const x of PILLARS) {
+    const r = latest(x.id);
+    if (!r) { out.push({ id: 'miss-' + x.id, kick: 'Unranked · ' + x.name, big: '?', line: `You haven’t measured ${x.name.toLowerCase()} yet, so nobody knows where you stand. ${HELP[x.id].blurb} is all it takes.`, cta: { label: 'Check in ' + x.name.toLowerCase(), logp: x.id } }); continue; }
+    if (x.id === 'sleep') continue;
+    const p = pct(r), n = peopleAhead(x.id, p);
+    if (p >= 60) out.push({ id: 'rare-' + x.id, kick: 'Rarity · ' + x.name, big: '1 in ' + Math.max(2, Math.round(100 / (100 - p))), line: `${up1(people())}${x.id === 'perform' ? ' who race' : ''} have ${AS_GOOD[x.id]}.` });
+    if (n != null) out.push({ id: 'crowd-' + x.id, kick: 'Behind you · ' + x.name, big: fmtPeople(n), line: `${up1(people())} in the U.S. have ${WORSE[x.id]}.` });
+    if (p <= 95) {
+      const tgt = Math.min(99, p + 5), m = x.id === 'perform' ? null : cohortM() * (tgt - p) / 100;
+      out.push({ id: 'rung-' + x.id, kick: 'Next rung · ' + x.name, big: m != null ? '+' + fmtPeople(m) : '+' + (tgt - p) + '%',
+        line: `${gapText(x.id, rawValue(r), valueAt(x.id, tgt))} and you pass ${m != null ? 'about ' + fmtPeople(m) + ' more ' + people() : (tgt - p) + '% more of the ' + people() + ' who race'}.`, cta: { label: 'Check in ' + x.name.toLowerCase(), logp: x.id } });
+    }
+    if (age() >= 30) { const ya = age() - 10, p2 = pct(r, ya); out.push({ id: 'young-' + x.id, kick: 'Ten years younger · ' + x.name, big: 'Top ' + Math.max(1, 100 - p2) + '%', line: `That’s where your ${NOUN[x.id]} would rank against ${people(ya)}.` }); }
+    const d = daysBetween(r.date, t);
+    if (d >= 120) out.push({ id: 'exp-' + x.id, kick: 'Expiring · ' + x.name, big: Math.max(0, EXPIRE - d) + ' days', line: `until your ${x.metric} reading expires and stops counting toward your rank.`, cta: { label: 'Retest now', logp: x.id } });
+  }
+  if (s != null) { const nx = nextTier(s), low = PILLARS.map(p => ({ p, v: pct(latest(p.id)) })).filter(z => z.v != null).sort((a, b) => a.v - b.v)[0]; if (nx) out.push({ id: 'tier', kick: 'Next tier', big: (nx[1] - s) + (nx[1] - s === 1 ? ' pt' : ' pts'), line: `between you and ${nx[0]}. ${low ? low.p.name + ' is your fastest way up.' : ''}`, cta: low ? { label: 'Check in ' + low.p.name.toLowerCase(), logp: low.p.id } : null }); }
+  return out;
+}
+function todaysDrops() {
+  const k = dropSlot(); if (k < 0 || !state.profile) return [];
+  const t = today(), pool = dropPool(), order = pool.map(c => [hashStr(t + c.id), c]).sort((a, b) => a[0] - b[0]).map(z => z[1]);
+  const out = [];
+  for (let i = 0; i <= k; i++) { const key = t + ':' + i, c = state.drops[key] || order[i % order.length]; if (c) out.push(Object.assign({}, c, { slot: i, key })); }
+  return out;
+}
+let justRevealed = null;
+function revealDrop(key) {
+  const c = todaysDrops().find(z => z.key === key); if (!c || state.drops[key]) return;
+  const t = today();
+  for (const k in state.drops) if (k.split(':')[0] !== t) delete state.drops[k];
+  state.drops[key] = { id: c.id, kick: c.kick, big: c.big, line: c.line, cta: c.cta || null };
+  justRevealed = key; save(); render();
+}
+function dropCard(c, small) {
+  const seen = !!state.drops[c.key], sealed = !seen || justRevealed === c.key, cta = seen && c.cta;
+  return `<div class="drop${small ? ' small' : ''}${sealed ? ' sealed' : ''}" data-dk="${esc(c.key)}">
+    <div class="row" style="justify-content:space-between;position:relative"><span class="kick">${seen ? esc(c.kick) : 'Drop ' + (c.slot + 1) + ' of 3 · ' + slotLabel(c.slot)}</span>${seen ? `<span class="note" style="color:#BDAB9C">${slotLabel(c.slot)}</span>` : '<span class="new">NEW</span>'}</div>
+    <div class="dbig"${seen ? '' : ' aria-hidden="true"'}>${seen ? esc(c.big) : '00'}</div>
+    <div class="dline"${seen ? '' : ' aria-hidden="true"'}>${seen ? esc(c.line) : 'Something about where you stand today.'}</div>
+    ${cta ? `<button class="btn sm" style="margin-top:14px;position:relative;z-index:3" ${cta.logp ? `data-logp="${esc(cta.logp)}"` : `data-go="${esc(cta.go || 'checkin')}"`}>${esc(cta.label)}</button>` : ''}
+    ${seen ? '' : `<span class="reveal-hint">Tap to reveal</span><button class="cover" data-drop="${esc(c.key)}" aria-label="Reveal drop ${c.slot + 1}"></button>`}
+  </div>`;
+}
+
+/* ---------- Now ---------- */
 function vHome() {
   const t = today(), now = scoreAt(t), prev = scoreAt(addDays(t, -7));
   const s = now.score, delta = (s != null && prev.score != null) ? s - prev.score : null;
   const ctier = claimed(s, verifiedCount()), tier = ctier ? ctier[0] : null;
-  const ins = insight();
-  const deltaPill = delta == null || delta === 0 ? '' : `<span class="pill">${delta > 0 ? ICON.up : ICON.down}${Math.abs(delta)} this week</span>`;
+  const ins = insight(), facts = liveFacts();
   const bt = needBegin() ? todaysTrack() : null;
   const initial = esc((state.profile.name || 'M').charAt(0).toUpperCase());
-  return `${bt ? `<button id="beginOv" class="beginov" aria-label="Tap to begin"><span class="eq" aria-hidden="true" style="width:34px;height:34px"><i></i><i></i><i></i><i></i></span><span class="disp" style="font-size:clamp(48px,15vw,64px)">Good morning${state.profile && state.profile.name ? ', ' + esc(state.profile.name) : ''}.</span><span style="color:#AEB4BB;font-size:15px">Today’s track: ${esc(bt.name)} · ${esc(bt.artist)}</span><span class="pill" style="height:44px;padding:0 22px;font-size:15px;margin-top:10px">Tap to begin</span></button>` : ''}<section class="reveal" id="rev">
-   <div class="row" style="justify-content:space-between;height:44px"><span class="disp" style="font-size:22px;letter-spacing:.04em">RNKED</span>
-   <button data-go="you" aria-label="Your profile" style="width:40px;height:40px;border-radius:20px;border:1px solid #3A4048;background:#161B21;color:#fff;font-weight:700;cursor:pointer">${initial}</button></div>
+  const verdict = s == null ? '' : delta == null ? 'Ranked' : delta > 0 ? `${ICON.up}Up ${delta} this week` : delta < 0 ? `${ICON.down}Down ${-delta} this week` : 'Held this week';
+  const drops = todaysDrops(), cur = drops[drops.length - 1], earlier = drops.slice(0, -1).reverse(), missed = earlier.filter(c => !state.drops[c.key]).length;
+  /* the rung just above you, in people */
+  const route = PILLARS.filter(x => x.id !== 'sleep').map(x => ({ x, r: latest(x.id) })).filter(z => z.r).map(z => ({ ...z, p: pct(z.r) })).filter(z => z.p <= 95).sort((a, b) => a.p - b.p)[0];
+  let rival = '';
+  if (route) { const tgt = Math.min(99, route.p + 5), m = route.x.id === 'perform' ? null : cohortM() * (tgt - route.p) / 100;
+    rival = `<div class="card" style="background:linear-gradient(160deg,#241712,#1C1512)"><div class="kick">Right above you</div>
+      <div class="disp" style="font-size:40px;margin-top:8px">${m != null ? 'About ' + fmtPeople(m) + ' ' + esc(people()) : (tgt - route.p) + '% of racers your age'}</div>
+      <p style="margin:8px 0 12px;color:#EADBCB">${esc(gapText(route.x.id, rawValue(route.r), valueAt(route.x.id, tgt)))} and you pass them. ${esc(route.x.name)} is where you have the most room.</p>
+      <button class="btn sm" data-logp="${route.x.id}">Check in ${esc(route.x.name.toLowerCase())}</button></div>`; }
+  const six = PILLARS.map(x => { const r = latest(x.id), v = pct(r); return `<button class="sx" data-pillar="${x.id}"><span class="lab" style="font-size:12px">${esc(x.name)}</span>${v != null ? `<span><span class="num">${v}</span><div class="bar" style="margin-top:6px"><i style="width:${v}%"></i></div></span>` : `<span style="font-weight:800;color:var(--blue2)">+ Add</span>`}</button>`; }).join('');
+  const dropsHtml = cur ? `${dropCard(cur)}
+      <div class="row" style="justify-content:space-between;padding:0 4px"><span class="note" style="font-size:13px">${dropSlot() < 2 ? 'Next drop in' : 'Tomorrow’s first drop in'} <b id="dropClock" style="color:var(--ink)">${untilText(nextDropAt())}</b></span><span class="note" style="font-size:13px">Gone at midnight</span></div>
+      ${earlier.length ? `<details class="more" ${missed ? 'open' : ''}><summary>${missed ? `You missed ${missed} earlier today` : 'Earlier today'}</summary><div class="stack" style="padding-top:8px">${earlier.map(c => dropCard(c, true)).join('')}</div></details>` : ''}`
+    : `<div class="drop"><div class="kick">Drops</div><div class="dbig" style="font-size:52px">${slotLabel(0)}</div><div class="dline">Today’s first drop lands in <b id="dropClock" style="color:var(--ink)">${untilText(nextDropAt())}</b>. Three a day, each one about where you stand against ${esc(people())}. Yesterday’s are gone.</div></div>`;
+  return `${bt ? `<button id="beginOv" class="beginov" aria-label="Tap to begin"><span class="eq" aria-hidden="true" style="width:34px;height:34px"><i></i><i></i><i></i><i></i></span><span class="disp" style="font-size:clamp(48px,15vw,64px)">Good morning${state.profile && state.profile.name ? ', ' + esc(state.profile.name) : ''}.</span><span style="color:#EADBCB;font-size:15px">Today’s track: ${esc(bt.name)} · ${esc(bt.artist)}</span><span class="pill" style="height:44px;padding:0 22px;font-size:15px;margin-top:10px">Tap to begin</span></button>` : ''}
+  <section class="reveal" id="rev" style="min-height:auto;padding-bottom:6px">
+   <div class="row" style="justify-content:space-between;height:44px"><div class="row" style="gap:14px"><span class="disp" style="font-size:22px;letter-spacing:.04em">RNKED</span><span class="live"><i></i>LIVE</span></div>
+   <button data-go="you" aria-label="Your profile" style="width:40px;height:40px;border-radius:20px;border:1px solid #4A3528;background:rgba(255,255,255,.06);color:#fff;font-weight:800;cursor:pointer">${initial}</button></div>
    <div id="stSlot">${soundtrackCard()}</div>
-   <div style="flex:1;min-height:8px;max-height:40px"></div>
-   <button class="ringbox" id="ring" aria-label="Replay score">
-    <svg viewBox="0 0 280 280" aria-hidden="true"><circle cx="140" cy="140" r="122" fill="none" stroke="#232931" stroke-width="14" stroke-linecap="round" stroke-dasharray="575 1000" transform="rotate(135 140 140)"/><circle id="arc" cx="140" cy="140" r="122" fill="none" stroke="#4C7BFF" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 1000" transform="rotate(135 140 140)" style="transition:stroke-dasharray 1.3s cubic-bezier(.2,.8,.2,1)"/></svg>
-    <span class="c"><span class="num score" id="scoreNum">${s == null ? '—' : 0}</span><span class="fade" style="margin-top:12px;min-height:30px">${deltaPill}</span></span>
+   <button class="ringbox" id="ring" aria-label="Replay score" style="margin-top:18px">
+    <svg viewBox="0 0 280 280" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FF3D2E"/><stop offset=".55" stop-color="#FF6A3D"/><stop offset="1" stop-color="#FFB547"/></linearGradient><filter id="gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter></defs>
+     <circle cx="140" cy="140" r="122" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="14" stroke-linecap="round" stroke-dasharray="575 1000" transform="rotate(135 140 140)"/>
+     <circle id="arcg" cx="140" cy="140" r="122" fill="none" stroke="url(#rg)" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 1000" transform="rotate(135 140 140)" filter="url(#gl)" opacity=".7" style="transition:stroke-dasharray 1.3s cubic-bezier(.2,.8,.2,1)"/>
+     <circle id="arc" cx="140" cy="140" r="122" fill="none" stroke="url(#rg)" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 1000" transform="rotate(135 140 140)" style="transition:stroke-dasharray 1.3s cubic-bezier(.2,.8,.2,1)"/></svg>
+    <span class="c"><span class="num score" id="scoreNum">${s == null ? '—' : 0}</span><span class="fade disp" style="font-size:26px;margin-top:6px;color:#FFB547">${tier ? esc(tier) : now.n + ' of 3'}</span></span>
    </button>
    <div class="fade" style="text-align:center">
-    <h1 class="disp" style="font-size:clamp(40px,12vw,52px);margin:0">${tier ? esc(tier) : 'Almost there'}</h1>
-    ${ins.tap ? `<button id="moved" style="margin:10px auto 0;display:block;border:0;background:none;color:#D5D8DC;font-size:16px;line-height:1.45;cursor:pointer;max-width:320px">${esc(ins.text)} <span style="color:#8FB0FF;font-weight:600;white-space:nowrap">See why ›</span></button>` : `<p style="margin:10px auto 0;color:#D5D8DC;font-size:16px;max-width:320px">${esc(ins.text)}</p>`}
+    ${verdict ? `<span class="pill" style="margin-top:4px">${verdict}</span>` : `<p style="margin:4px auto 0;color:#EADBCB;max-width:300px">${esc(ins.text)}</p>`}
+    <p class="tick" id="tick" aria-live="polite">${facts[0] || (ins.tap ? esc(ins.text) : 'Your rank is built from real U.S. data for people your age.')}</p>
+    ${ins.tap && s != null ? `<button id="moved" style="border:0;background:none;color:#FFB547;font-weight:700;font-size:14px;cursor:pointer;min-height:40px">${esc(ins.text)} ›</button>` : ''}
    </div>
-   <div style="flex:1;min-height:20px"></div>
-   <div class="stack fade" style="gap:6px">
-    <button class="btn light" data-go="checkin" style="height:56px;font-size:17px">Check in</button>
-    ${s != null ? '<button class="btn ghost" id="share" style="color:#fff;border-color:transparent">Share my card</button>' : ''}
-   </div>
-  </section>`;
+  </section>
+  <div class="wrap stack" style="padding-top:4px">
+   <div class="sec"><h2 class="disp">Today’s drops</h2><span class="live"><i></i>${drops.length} of 3</span></div>
+   ${dropsHtml}
+   ${rival}
+   <div class="sec"><h2 class="disp">Your six</h2><span class="note">Better than this % of ${esc(people())}</span></div>
+   <div class="six">${six}</div>
+   <div class="card"><div class="kick">Founding crew · ${esc(state.profile.city || 'Austin')}</div>
+    <div class="disp" style="font-size:34px;margin-top:8px">Invite-only</div>
+    <p style="margin:6px 0 12px;color:#EADBCB">Pick the people you’d want to be measured against. They become your equals: ranked side by side, same city, same bar.</p>
+    <div class="row" style="gap:8px">${mode === 'cloud' ? '<button class="btn sm ghost" data-go="crew">See the crew</button>' : ''}<button class="btn sm" data-invite>Invite someone</button></div></div>
+   ${s != null ? '<button class="btn ghost" id="share">Share my card</button>' : ''}
+  </div>`;
 }
 function animateHome() {
   const t = today(), now = scoreAt(t), prev = scoreAt(addDays(t, -7));
-  const el = $('#rev'), num = $('#scoreNum'), arc = $('#arc');
+  const el = $('#rev'), num = $('#scoreNum');
+  const setArc = v => { const d = (575 * v / 100).toFixed(1) + ' 1000'; $('#arc').setAttribute('stroke-dasharray', d); $('#arcg').setAttribute('stroke-dasharray', d); };
   const s = now.score;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finish = () => { el.classList.add('on'); };
-  if (s == null) { arc.setAttribute('stroke-dasharray', (575 * now.n / 6).toFixed(1) + ' 1000'); setTimeout(finish, 100); return; }
+  if (s == null) { setArc(100 * now.n / 6); setTimeout(finish, 100); return; }
   const from = prev.score != null && prev.score !== s ? prev.score : Math.max(0, s - 12);
-  if (reduce || played) { num.textContent = s; arc.setAttribute('stroke-dasharray', (575 * s / 100).toFixed(1) + ' 1000'); finish(); return; }
+  if (reduce || played) { num.textContent = s; setArc(s); finish(); return; }
   played = true; num.textContent = from;
-  requestAnimationFrame(() => arc.setAttribute('stroke-dasharray', (575 * from / 100).toFixed(1) + ' 1000'));
+  requestAnimationFrame(() => setArc(from));
   const steps = Math.abs(s - from), dir = s > from ? 1 : -1;
   let i = 0;
   setTimeout(function tick() {
     if (view !== 'home' || !$('#scoreNum')) return;
-    if (i < steps) { i++; const v = from + dir * i; $('#scoreNum').textContent = v; $('#arc').setAttribute('stroke-dasharray', (575 * v / 100).toFixed(1) + ' 1000'); setTimeout(tick, Math.max(40, 900 / steps)); }
+    if (i < steps) { i++; const v = from + dir * i; $('#scoreNum').textContent = v; setArc(v); setTimeout(tick, Math.max(40, 900 / steps)); }
     else finish();
   }, 800);
 }
+
+/* ---------- Ladder ---------- */
+let ladP = null, ladYoung = false;
+function vLadder() {
+  const s = scoreAt(today()).score;
+  if (ladP == null) ladP = s != null ? Math.min(99, Math.max(50, s + 5)) : 90;
+  const a = ladYoung ? age() - 10 : age();
+  return `<div class="head"><div><h1 class="disp" style="font-size:46px;margin:0">The ladder</h1><div class="note" style="font-size:13px">${esc(groupName(a))}, U.S. · about ${fmtPeople(cohortM(a))} people</div></div><span class="live"><i></i>LIVE</span></div>
+  <div class="wrap stack" style="padding-top:4px">
+   ${age() >= 30 ? `<div class="row" style="gap:8px"><button class="chip" data-lady="0" aria-pressed="${!ladYoung}">My age</button><button class="chip" data-lady="1" aria-pressed="${ladYoung}">10 years younger</button></div>` : ''}
+   <div class="card lad" style="padding:18px;background:linear-gradient(170deg,#2A1810,#1C1512 55%)">
+    <div class="kick">Drag to any rung</div>
+    <div class="num" id="ladTop" style="font-size:72px;font-weight:800;margin-top:6px">Top ${100 - ladP}%</div>
+    <div id="ladPeople" style="color:#EADBCB;font-size:15px"></div>
+    <input type="range" id="ladR" min="5" max="99" step="1" value="${ladP}" aria-label="Rung, as the percent of people you beat">
+    <div id="ladRows"></div>
+   </div>
+   <p class="note">What it takes to stand on this rung, next to your latest reading. Sources: FRIEND registry (VO₂ max), NHANES (grip, body fat, resting pulse), 2024 U.S. 5K results, Census 2024 population estimates (rounded). Your rank only moves when you check in.</p>
+  </div>`;
+}
+function ladFill() {
+  const a = ladYoung ? age() - 10 : age(), p = ladP, rows = $('#ladRows'); if (!rows) return;
+  $('#ladTop').textContent = 'Top ' + (100 - p) + '%';
+  $('#ladPeople').textContent = `The best ${fmtPeople(cohortM(a) * (100 - p) / 100)} ${people(ladYoung ? a : null)}. Here’s what they look like:`;
+  let here = 0, have = 0;
+  rows.innerHTML = PILLARS.filter(x => x.id !== 'sleep').map(x => {
+    const need = valueAt(x.id, p, a), r = latest(x.id), mine = r ? rawValue(r) : null, ok = r && pctAt(x.id, mine, a) >= p;
+    if (r) { have++; if (ok) here++; }
+    const status = !r ? `<button class="btn sm ghost" data-logp="${x.id}" style="height:32px">Add yours</button>` : ok ? '<span class="ok">You’re here ✓</span>' : `<span class="note" style="font-size:13px;color:#EADBCB">${esc(gapText(x.id, mine, need))}</span>`;
+    return `<div class="lr"><span style="font-weight:700">${esc(x.name)}</span><span class="num" style="font-size:26px;text-align:right">${esc(FMT[x.id](need))}</span><span>${status}</span><span class="note" style="text-align:right">${r ? 'You: ' + esc(FMT[x.id](mine)) : ''}</span></div>`;
+  }).join('') + (have ? `<div style="border-top:1px solid var(--line);padding-top:12px;font-weight:800">${here === have ? 'You stand on this rung in all ' + have + '.' : 'You’re on this rung in ' + here + ' of ' + have + '.'}</div>` : '');
+}
+
 function movedSheet() {
   const t = today(), wk = addDays(t, -7), s = scoreAt(t).score;
   const rows = PILLARS.map(p => { const a = latest(p.id, wk), b = latest(p.id, t); if (!b || (a && a.id === b.id)) return null; return { p, d: a ? pct(b) - pct(a) : null, b }; }).filter(Boolean);
@@ -786,7 +980,7 @@ function pillarSheet(pid) {
    <p class="note" style="margin:0 0 14px;font-size:14px">${change != null && change !== 0 ? (change > 0 ? 'Up ' : 'Down ') + Math.abs(change) + ' since ' + fmtDate(first.date) + ' · ' : ''}Last checked in ${ago(r.date)} · ${badge(tr, true)}</p>
    <div class="grid2" style="margin-bottom:12px"><button class="btn" data-logp="${pid}">Update</button>${!r.proofId && tr !== 'verified' && assets && mode === 'cloud' ? `<button class="btn ghost" data-addproof="${esc(r.id)}">Add proof</button>` : `<button class="btn ghost" data-close>Done</button>`}</div>
    <details class="more"><summary>How we know</summary><div class="stack" style="gap:8px;padding:8px 0 4px">
-    ${pid === 'sleep' ? '' : `<div class="dist" aria-hidden="true">${heights.map((h, i) => `<i style="height:${h}%;${i === mark ? 'background:#4C7BFF' : 'background:var(--soft)'}"></i>`).join('')}</div>`}
+    ${pid === 'sleep' ? '' : `<div class="dist" aria-hidden="true">${heights.map((h, i) => `<i style="height:${h}%;${i === mark ? 'background:#FF6A3D' : 'background:var(--soft)'}"></i>`).join('')}</div>`}
     <div class="note">Compared with ${esc(groupLabel(pid))}. Source: ${esc(REF[pid].src)}</div></div></details>
    <details class="more"><summary>History (${rs.length})</summary>${hist}</details>`);
 }
@@ -808,14 +1002,14 @@ function vCheckin() {
     const r = state.readings.find(x => x.id === ckResult.id), v = pct(r), p = PID[r.pillar], d = ckResult.prev == null ? null : v - ckResult.prev;
     const next = PILLARS.find(x => !latest(x.id)), n = scoreAt(t).n;
     return `<section class="reveal on" style="justify-content:center;text-align:center">
-     <div class="note" style="color:#AEB4BB;font-size:14px">${esc(p.name)}</div>
+     <div class="note" style="color:#BDAB9C;font-size:14px">${esc(p.name)}</div>
      <div class="num" style="font-size:clamp(110px,34vw,150px);font-weight:800;margin-top:6px">${v}</div>
      <p style="font-size:20px;font-weight:700;margin:6px auto 0;max-width:300px">${esc(sentence(r.pillar, v))}.</p>
      ${d != null && d !== 0 ? `<p style="margin:10px 0 0"><span class="pill">${d > 0 ? ICON.up : ICON.down}${Math.abs(d)} since last time</span></p>` : ''}
-     ${n < 3 ? `<p style="color:#AEB4BB;margin:18px 0 0">${3 - n} more to unlock your score.</p>` : ''}
+     ${n < 3 ? `<p style="color:#BDAB9C;margin:18px 0 0">${3 - n} more to unlock your score.</p>` : ''}
      <div style="flex:1;min-height:40px;max-height:120px"></div>
      <div class="stack" style="gap:8px">${n < 3 && next ? `<button class="btn light" data-logp="${next.id}">Next: ${next.name}</button>` : `<button class="btn light" id="ckDone">See my score</button>`}
-     <button class="btn ghost" data-go="checkin" style="color:#fff;border-color:#3A4048">Check in something else</button></div></section>`;
+     <button class="btn ghost" data-go="checkin" style="color:#fff;border-color:#4A3528">Check in something else</button></div></section>`;
   }
   if (ckStep === 'pick') {
     const cards = PILLARS.map(x => { const r = latest(x.id); return `<button class="card row" data-logp="${x.id}" style="cursor:pointer;text-align:left;width:100%;color:var(--ink);min-height:72px"><div style="flex:1"><div style="font-weight:700;font-size:17px">${x.name}</div><div class="note">${esc(HELP[x.id].blurb)}</div></div><span class="note" style="white-space:nowrap">${r ? ago(r.date) : 'New'}</span><span aria-hidden="true" style="color:var(--mute);font-size:20px">›</span></button>`; }).join('');
@@ -895,6 +1089,8 @@ document.addEventListener('click', e => {
   const d = b.dataset;
   if (d.go) { if (d.go === 'checkin') ckStep = 'pick'; return go(d.go); }
   if (d.close !== undefined) return closeSheet();
+  if (d.drop) return revealDrop(d.drop);
+  if (d.lady) { ladYoung = d.lady === '1'; return render(); }
   if (b.id === 'ring') { played = false; return render(); }
   if (b.id === 'moved') return movedSheet();
   if (b.id === 'share') return shareSheet();
@@ -907,7 +1103,7 @@ document.addEventListener('click', e => {
   if (b.id === 'saveCard') { if (!cardBlob || !downloads) return; downloads.save({ filename: 'rnked-score.png', data: cardBlob }).then(() => toast('Saved'), err => { if (err && err.code !== 'declined') toast('Could not save. Press and hold the image instead.'); }); return; }
   if (d.member) return memberSheet(d.member);
   if (d.respect) { toggleRespect(d.respect).then(() => { if (sheetOpen) memberSheet(d.respect); else render(); }); if (sheetOpen) memberSheet(d.respect); else render(); return; }
-  if (d.invite !== undefined) { const txt = 'Join the RNKED founding crew in ' + (state.profile.city || 'Austin') + ': ' + INVITE_URL; navigator.clipboard.writeText(txt).then(() => toast('Invite copied'), () => toast(INVITE_URL)); return; }
+  if (d.invite !== undefined) { const link = standalone ? redirectUri() : INVITE_URL, txt = 'You’re invited to the RNKED founding crew in ' + (state.profile.city || 'Austin') + '. See where you rank against people our age: ' + link; (navigator.share ? navigator.share({ text: txt }) : navigator.clipboard.writeText(txt).then(() => toast('Invite copied'))).catch(() => {}); return; }
   if (d.crewon !== undefined || d.crewtoggle !== undefined) { state.crewOn = d.crewon !== undefined ? true : !state.crewOn; save(); return render(); }
   if (d.pub) { state.publicPillars[d.pub] = state.publicPillars[d.pub] === false; save(); return render(); }
   if (d.approve) return decide(d.approve, 'verified');
@@ -941,6 +1137,7 @@ $('#proofPick').addEventListener('change', async e => {
   const up = await uploadProof(f);
   if (up) { r.proofId = up.id; r.proofType = up.type; save(); toast('Proof sent for review'); render(); }
 });
+document.addEventListener('input', e => { if (e.target && e.target.id === 'ladR') { ladP = +e.target.value; ladFill(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheetOpen) closeSheet(); });
 document.addEventListener('submit', e => {
   e.preventDefault();
@@ -976,6 +1173,14 @@ document.addEventListener('submit', e => {
   }
 });
 
+let tickN = 0, lastSlot = dropSlot();
+setInterval(() => {
+  const c = $('#dropClock'); if (c) c.textContent = untilText(nextDropAt());
+  const k = dropSlot();
+  if (k !== lastSlot) { lastSlot = k; if (view === 'home' && !sheetOpen && state.profile) { render(); toast(k >= 0 ? 'A new drop just landed' : 'Today’s drops are gone'); } }
+  tickN++;
+  if (tickN % 4 === 0 && view === 'home') { const el = $('#tick'), f = liveFacts(); if (el && f.length > 1) { el.style.opacity = 0; setTimeout(() => { el.innerHTML = f[(tickN / 4) % f.length]; el.style.opacity = 1; }, 350); } }
+}, 1000);
 boot();
 }
 </script>
