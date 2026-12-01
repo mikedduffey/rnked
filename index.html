@@ -49,7 +49,7 @@ textarea{height:120px;padding:12px;font-size:13px;font-family:ui-monospace,Menlo
 .bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.bar>i{display:block;height:100%;background:var(--blue);border-radius:3px}
 .pill{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:15px;font-size:13px;font-weight:700;background:var(--blue);color:#fff;white-space:nowrap}
 .note{font-size:12px;color:var(--mute);line-height:1.45}
-.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;height:calc(76px + env(safe-area-inset-bottom));padding:6px 12px env(safe-area-inset-bottom);background:light-dark(#fff,#11151A);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:20}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;height:calc(76px + env(safe-area-inset-bottom));padding:6px 12px env(safe-area-inset-bottom);background:light-dark(#fff,#11151A);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));z-index:20}
 .tab{border:0;background:none;color:var(--mute);font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
 .tab[aria-current=page]{color:var(--ink);font-weight:700}
 .tab svg{width:24px;height:24px}
@@ -80,6 +80,9 @@ textarea{height:120px;padding:12px;font-size:13px;font-family:ui-monospace,Menlo
 .toast.on{opacity:1}
 .hidden{display:none!important}
 .reveal input,.reveal select{background:#161B21;border-color:#2B3138;color:#fff}
+.bigin{height:84px;font-size:46px;text-align:center;font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;border-radius:16px}
+.srcchip{position:relative}.srcchip input{position:absolute;opacity:0;width:1px;height:1px}.srcchip span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;cursor:pointer}.srcchip input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}.srcchip input:focus-visible+span{outline:3px solid var(--blue2)}
+details.more{border-top:1px solid var(--line);padding:4px 0}details.more summary{min-height:44px;display:flex;align-items:center;font-weight:600;font-size:15px;cursor:pointer;color:var(--blue)}
 .beginov{position:fixed;inset:0;z-index:50;background:#0E1114;color:#fff;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:32px;cursor:pointer}
 .stcard{display:flex;align-items:center;gap:12px;background:#161B21;border:1px solid #262C33;border-radius:16px;padding:10px 10px 10px 14px;margin-top:6px;color:#fff}
 .eq{display:flex;align-items:flex-end;gap:3px;height:22px;width:22px;flex:none}.eq i{flex:1;background:#4C7BFF;border-radius:2px;height:30%;animation:eq 1s ease-in-out infinite}
@@ -91,11 +94,9 @@ textarea{height:120px;padding:12px;font-size:13px;font-family:ui-monospace,Menlo
 <body>
 <div class="app" id="app"><div class="wrap" style="padding-top:40vh;text-align:center"><div class="disp" style="font-size:40px">RNKED</div><p class="note">Loading your passport…</p></div></div>
 <nav class="nav hidden" id="nav" aria-label="Main">
-<button class="tab" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>Score</button>
-<button class="tab" data-go="pillars"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M10 20V5M15 20v-7M20 20V8"/></svg>Pillars</button>
+<button class="tab" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.6 17.6a8.5 8.5 0 1 1 12.8 0"/><path d="M12 12l3-3"/></svg>Today</button>
 <button class="tab" data-go="crew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><circle cx="16.5" cy="9" r="3"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M14 14.2a5.5 5.5 0 0 1 7.5 5.8"/></svg>Crew</button>
-<button class="tab" data-go="ascend"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 13l6-6 6 6M6 19l6-6 6 6"/></svg>Ascend</button>
-<button class="tab" data-go="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg>Log</button>
+<button class="tab" data-go="you"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>You</button>
 </nav>
 <div class="sheetbg" id="sbg"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Details"></div>
@@ -292,7 +293,7 @@ function startCrew() {
   db.collection('crew').onSnapshot(snap => { const m = {}; snap.docs.forEach(d => { m[d.id] = d.data(); }); crew = m; if (view === 'crew' && !sheetOpen) render(); }, () => {});
   db.collection('respects').onSnapshot(snap => { const m = {}; snap.docs.forEach(d => { const x = d.data(); m[d.id] = Array.isArray(x.to) ? x.to.map(String) : []; }); respects = m; if (view === 'crew' && !sheetOpen) render(); }, () => {});
   const vq = isOwner ? db.collection('verifications') : db.collection('verifications').where('uid', '==', me);
-  vq.onSnapshot(snap => { const m = {}; snap.docs.forEach(d => { m[d.id] = d.data(); }); verifs = m; if (noteEvents()) save(); else publishCrew(); if (!sheetOpen && ['home', 'pillars', 'crew', 'ascend'].includes(view)) render(); }, () => {});
+  vq.onSnapshot(snap => { const m = {}; snap.docs.forEach(d => { m[d.id] = d.data(); }); verifs = m; if (noteEvents()) save(); else publishCrew(); if (!sheetOpen && ['home', 'crew', 'you'].includes(view)) render(); }, () => {});
   if (isOwner) db.collection('proofs').onSnapshot(snap => { const m = {}; snap.docs.forEach(d => { m[d.id] = d.data(); }); proofsAll = m; if (view === 'settings') render(); }, () => {});
 }
 function respectCount(u) { let n = 0; for (const k in respects) if (k !== u && respects[k].includes(u)) n++; return n; }
@@ -637,16 +638,16 @@ async function boot() {
 /* ---------- UI plumbing ---------- */
 let view = 'home', sel = 'cardio', logPillar = 'cardio', played = false, sheetOpen = false;
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2200); }
-function go(v) { view = v; closeSheet(); render(); window.scrollTo(0, 0); }
+function go(v) { v = ({ pillars: 'you', ascend: 'you', log: 'checkin' })[v] || v; view = v; closeSheet(); render(); window.scrollTo(0, 0); }
 function openSheet(html) { const s = $('#sheet'); s.innerHTML = '<div class="grab"></div>' + html; s.classList.add('open'); $('#sbg').classList.add('open'); sheetOpen = true; }
 function closeSheet() { $('#sheet').classList.remove('open'); $('#sbg').classList.remove('open'); sheetOpen = false; }
 function start() { if (!state.profile) view = 'onboard'; render(); }
 
 function render() {
   const nav = $('#nav');
-  nav.classList.toggle('hidden', view === 'onboard');
+  nav.classList.toggle('hidden', view === 'onboard' || view === 'checkin');
   for (const b of nav.querySelectorAll('.tab')) b.toggleAttribute('aria-current', false), b.dataset.go === view && b.setAttribute('aria-current', 'page');
-  const html = ({ onboard: vOnboard, home: vHome, pillars: vPillars, crew: vCrew, ascend: vAscend, log: vLog, settings: vSettings })[view]();
+  const html = ({ onboard: vOnboard, home: vHome, crew: vCrew, you: vYou, checkin: vCheckin, settings: vSettings })[view]();
   $('#app').innerHTML = html;
   if (view === 'home' && !needBegin()) animateHome();
 }
@@ -668,33 +669,58 @@ function vOnboard() {
   </form></div>`;
 }
 
+const HELP = {
+  cardio: { q: 'What’s your VO₂ max?', unit: 'mL/kg/min', how: 'On iPhone: Health app → Heart → Cardio Fitness. A lab test counts for more.', blurb: 'VO₂ max from your watch or a lab' },
+  strength: { q: 'How strong is your grip?', unit: 'kg', how: 'Squeeze a grip dynamometer three times with each hand. Enter your best for each.', blurb: 'A grip test, both hands' },
+  body: { q: 'What’s your body fat?', unit: '%', how: 'From a DEXA scan if you have one. A smart scale works too, just less precisely.', blurb: 'Body fat from a scan or scale' },
+  recovery: { q: 'What’s your resting heart rate?', unit: 'bpm', how: 'Use your watch’s average over the last week, not a single morning.', blurb: 'Resting heart rate from your watch' },
+  sleep: { q: 'How long do you sleep?', unit: '', how: 'Your average night over the last few weeks.', blurb: 'Your average night' },
+  perform: { q: 'What’s your best 5K?', unit: '', how: 'Your best time in the last year. A race result counts for more.', blurb: 'Your best recent 5K' }
+};
+function sentence(pid, v) {
+  if (v == null) return 'Not checked in yet';
+  if (pid === 'sleep') return v >= 90 ? 'Right in the ideal range' : v >= 70 ? 'Close to the ideal range' : 'Below the ideal range';
+  const who = (sexKey() === 'f' ? 'women' : 'men') + ' your age';
+  return 'Better than ' + v + '% of ' + who;
+}
+function ago(k) { const d = daysBetween(k, today()); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d < 14 ? d + ' days ago' : d < 60 ? Math.round(d / 7) + ' weeks ago' : Math.round(d / 30) + ' months ago'; }
+function insight() {
+  const t = today(), wk = addDays(t, -7), now = scoreAt(t);
+  if (now.score == null) return { text: `Check in ${3 - now.n} more measure${3 - now.n === 1 ? '' : 's'} to get your score.`, tap: false };
+  const moves = PILLARS.map(p => { const a = latest(p.id, wk), b = latest(p.id, t); if (!a || !b || a.id === b.id) return null; return { p, d: pct(b) - pct(a) }; }).filter(x => x && x.d).sort((x, y) => Math.abs(y.d) - Math.abs(x.d));
+  if (moves.length) { const m = moves[0]; return { text: `Your ${m.p.name.toLowerCase()} ${m.d > 0 ? 'lifted' : 'pulled'} you ${m.d > 0 ? 'up' : 'down'} this week.`, tap: true }; }
+  const vc = verifiedCount(), cn = claimNote(now.score, vc);
+  if (cn) return { text: cn + '.', tap: true };
+  const nx = nextTier(now.score), low = PILLARS.map(p => ({ p, v: pct(latest(p.id)) })).filter(x => x.v != null).sort((a, b) => a.v - b.v)[0];
+  if (nx) return { text: `${nx[1] - now.score} points to ${nx[0]}.${low ? ' ' + low.p.name + ' is your fastest route.' : ''}`, tap: true };
+  return { text: 'You’re at the top tier. Hold it.', tap: true };
+}
+
 function vHome() {
   const t = today(), now = scoreAt(t), prev = scoreAt(addDays(t, -7));
   const s = now.score, delta = (s != null && prev.score != null) ? s - prev.score : null;
-  const bars = PILLARS.map(p => { const v = pct(latest(p.id)); return `<button class="pbar" data-pillar="${p.id}" aria-label="${p.name}${v != null ? ', ' + v + 'th percentile' : ', not logged'}"><span class="t${v == null ? ' empty' : ''}"><i data-h="${v || 0}"></i></span>${p.short}</button>`; }).join('');
-  const nt = nextTest();
-  const ctier = claimed(s, verifiedCount()), tier = ctier ? ctier[0] : null, cnote = claimNote(s, verifiedCount());
-  const sub = s == null ? `Log ${3 - now.n} more pillar${3 - now.n === 1 ? '' : 's'} to unlock your score` : `Average of your ${now.n} pillar percentiles vs ${sexKey() === 'f' ? 'women' : 'men'} your age`;
-  const deltaPill = delta == null ? (s != null ? '<span class="pill" style="background:#232931">First week</span>' : '') : delta === 0 ? '<span class="pill" style="background:#232931">Holding steady</span>' : `<span class="pill">${delta > 0 ? ICON.up : ICON.down}${Math.abs(delta)} point${Math.abs(delta) === 1 ? '' : 's'} this week</span>`;
+  const ctier = claimed(s, verifiedCount()), tier = ctier ? ctier[0] : null;
+  const ins = insight();
+  const deltaPill = delta == null || delta === 0 ? '' : `<span class="pill">${delta > 0 ? ICON.up : ICON.down}${Math.abs(delta)} this week</span>`;
   const bt = needBegin() ? todaysTrack() : null;
+  const initial = esc((state.profile.name || 'M').charAt(0).toUpperCase());
   return `${bt ? `<button id="beginOv" class="beginov" aria-label="Tap to begin"><span class="eq" aria-hidden="true" style="width:34px;height:34px"><i></i><i></i><i></i><i></i></span><span class="disp" style="font-size:clamp(48px,15vw,64px)">Good morning${state.profile && state.profile.name ? ', ' + esc(state.profile.name) : ''}.</span><span style="color:#AEB4BB;font-size:15px">Today’s track: ${esc(bt.name)} · ${esc(bt.artist)}</span><span class="pill" style="height:44px;padding:0 22px;font-size:15px;margin-top:10px">Tap to begin</span></button>` : ''}<section class="reveal" id="rev">
    <div class="row" style="justify-content:space-between;height:44px"><span class="disp" style="font-size:22px;letter-spacing:.04em">RNKED</span>
-   <button class="btn sm ghost" data-go="settings" style="color:#fff;border-color:#3A4048" aria-label="Settings">${esc((state.profile.name || 'Me').slice(0, 14))}</button></div>
+   <button data-go="you" aria-label="Your profile" style="width:40px;height:40px;border-radius:20px;border:1px solid #3A4048;background:#161B21;color:#fff;font-weight:700;cursor:pointer">${initial}</button></div>
    <div id="stSlot">${soundtrackCard()}</div>
-   <div style="text-align:center;margin-top:10px;font-size:12px;font-weight:600;letter-spacing:.12em;color:#AEB4BB">YOUR RNKED SCORE</div>
+   <div style="flex:1;min-height:8px;max-height:40px"></div>
    <button class="ringbox" id="ring" aria-label="Replay score">
     <svg viewBox="0 0 280 280" aria-hidden="true"><circle cx="140" cy="140" r="122" fill="none" stroke="#232931" stroke-width="14" stroke-linecap="round" stroke-dasharray="575 1000" transform="rotate(135 140 140)"/><circle id="arc" cx="140" cy="140" r="122" fill="none" stroke="#4C7BFF" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 1000" transform="rotate(135 140 140)" style="transition:stroke-dasharray 1.3s cubic-bezier(.2,.8,.2,1)"/></svg>
-    <span class="c"><span class="num score" id="scoreNum">${s == null ? '—' : 0}</span><span class="fade" style="margin-top:12px">${deltaPill}</span></span>
+    <span class="c"><span class="num score" id="scoreNum">${s == null ? '—' : 0}</span><span class="fade" style="margin-top:12px;min-height:30px">${deltaPill}</span></span>
    </button>
    <div class="fade" style="text-align:center">
-    <h1 class="disp" style="font-size:clamp(36px,11vw,44px);margin:0">${tier ? esc(tier) : 'Almost there'}</h1>
-    <p style="margin:6px 0 0;font-size:13px;color:#AEB4BB">${esc(sub)}</p>${cnote ? `<p style="margin:6px 0 0;font-size:13px;color:#8FB0FF;font-weight:600">${esc(cnote)}</p>` : ''}
+    <h1 class="disp" style="font-size:clamp(40px,12vw,52px);margin:0">${tier ? esc(tier) : 'Almost there'}</h1>
+    ${ins.tap ? `<button id="moved" style="margin:10px auto 0;display:block;border:0;background:none;color:#D5D8DC;font-size:16px;line-height:1.45;cursor:pointer;max-width:320px">${esc(ins.text)} <span style="color:#8FB0FF;font-weight:600;white-space:nowrap">See why ›</span></button>` : `<p style="margin:10px auto 0;color:#D5D8DC;font-size:16px;max-width:320px">${esc(ins.text)}</p>`}
    </div>
-   <div class="pbars fade">${bars}</div>
-   ${nt ? `<button class="fade row" data-go="ascend" style="margin-top:16px;border:1px solid #262C33;background:#161B21;color:#fff;border-radius:16px;padding:12px 14px;cursor:pointer;text-align:left"><span style="flex:1"><span style="display:block;font-size:12px;color:#AEB4BB">Next test · ${esc(PID[nt.pillar].name)}</span><span style="display:block;font-weight:700">${esc(nt.title)}</span></span><span class="num" style="font-size:30px">${Math.max(0, daysBetween(t, nt.date))}</span><span style="font-size:11px;color:#AEB4BB">days</span></button>` : ''}
-   <div style="flex:1;min-height:16px"></div>
-   <div class="stack fade" style="gap:8px">
-    ${s != null ? '<button class="btn light" id="moved">See what moved you</button><div class="grid2"><button class="btn ghost" id="share" style="color:#fff;border-color:#3A4048">Share my card</button><button class="btn ghost" data-go="log" style="color:#fff;border-color:#3A4048">Log a reading</button></div>' : '<button class="btn light" data-go="log">Log a reading</button>'}
+   <div style="flex:1;min-height:20px"></div>
+   <div class="stack fade" style="gap:6px">
+    <button class="btn light" data-go="checkin" style="height:56px;font-size:17px">Check in</button>
+    ${s != null ? '<button class="btn ghost" id="share" style="color:#fff;border-color:transparent">Share my card</button>' : ''}
    </div>
   </section>`;
 }
@@ -703,7 +729,7 @@ function animateHome() {
   const el = $('#rev'), num = $('#scoreNum'), arc = $('#arc');
   const s = now.score;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const finish = () => { el.classList.add('on'); document.querySelectorAll('.pbar i').forEach(i => i.style.height = i.dataset.h + '%'); };
+  const finish = () => { el.classList.add('on'); };
   if (s == null) { arc.setAttribute('stroke-dasharray', (575 * now.n / 6).toFixed(1) + ' 1000'); setTimeout(finish, 100); return; }
   const from = prev.score != null && prev.score !== s ? prev.score : Math.max(0, s - 12);
   if (reduce || played) { num.textContent = s; arc.setAttribute('stroke-dasharray', (575 * s / 100).toFixed(1) + ' 1000'); finish(); return; }
@@ -718,109 +744,110 @@ function animateHome() {
   }, 800);
 }
 function movedSheet() {
-  const t = today(), wk = addDays(t, -7);
-  const rows = PILLARS.map(p => {
-    const a = latest(p.id, wk), b = latest(p.id, t);
-    if (!b || (a && a.id === b.id)) return null;
-    const pa = pct(a), pb = pct(b);
-    return { p, a, b, pa, pb, d: pa == null ? null : pb - pa };
-  }).filter(Boolean);
-  const list = rows.length ? rows.map(x => `<div class="li"><div style="flex:1"><div style="font-weight:700">${esc(x.p.metric)} ${x.a ? esc(fmtVal(x.a)) + ' → ' : ''}${esc(fmtVal(x.b))}</div><div class="note">${esc(x.p.name)} · ${esc(x.b.source || '')} · ${fmtDate(x.b.date)}</div></div><span class="num" style="font-size:24px;color:var(--blue)">${x.d == null ? 'New' : (x.d > 0 ? '+' : '') + x.d}</span></div>`).join('') : '<p class="note">No new readings in the last 7 days. Log one to move your score.</p>';
-  const all = PILLARS.map(p => { const r = latest(p.id), v = pct(r); return `<button class="li" data-pillar="${p.id}" style="width:100%;border-left:0;border-right:0;border-bottom:0;background:none;cursor:pointer;text-align:left;padding:0"><div style="width:118px"><div style="font-weight:700;font-size:14px">${p.name}</div><div class="note">${r ? esc(p.metric + ' ' + fmtVal(r)) : 'Not logged'}</div></div><div class="bar" style="flex:1"><i style="width:${v || 0}%"></i></div><span class="num" style="width:34px;text-align:right;font-size:20px">${v == null ? '—' : v}</span></button>`; }).join('');
-  const low = PILLARS.map(p => ({ p, v: pct(latest(p.id)) })).filter(x => x.v != null).sort((a, b) => a.v - b.v)[0];
-  openSheet(`<div class="row" style="justify-content:space-between"><h2 class="disp" style="font-size:30px;margin:0">What moved you</h2><button class="btn sm ghost" data-close aria-label="Close">Close</button></div>
-   <div class="stack" style="margin-top:12px"><div>${list}</div>
-   <div><div class="row" style="justify-content:space-between"><span class="lab">Your six pillars</span><span class="note">Percentile</span></div>${all}</div>
-   ${low ? `<div style="background:var(--tint);border-radius:14px;padding:12px 14px"><div style="font-weight:700">Biggest lever: ${esc(low.p.name)}</div><div class="note">Your lowest pillar. Improving it moves your average the most.</div></div>` : ''}
-   <p class="note">Your score is RNKED’s own: the average of your pillar percentiles. Each percentile compares one measure with U.S. reference data. Not medical advice.</p></div>`);
+  const t = today(), wk = addDays(t, -7), s = scoreAt(t).score;
+  const rows = PILLARS.map(p => { const a = latest(p.id, wk), b = latest(p.id, t); if (!b || (a && a.id === b.id)) return null; return { p, d: a ? pct(b) - pct(a) : null, b }; }).filter(Boolean);
+  const list = rows.length ? rows.map(x => `<div class="li"><div style="flex:1"><div style="font-weight:700">${esc(x.p.name)}</div><div class="note">${esc(sentence(x.p.id, pct(x.b)))}</div></div><span style="font-weight:700;color:var(--blue)">${x.d == null ? 'New' : x.d > 0 ? 'Up ' + x.d : x.d < 0 ? 'Down ' + Math.abs(x.d) : 'Same'}</span></div>`).join('') : '<p class="note">Nothing new this week. Check in to move your score.</p>';
+  const nx = s != null ? nextTier(s) : null, low = PILLARS.map(p => ({ p, v: pct(latest(p.id)) })).filter(x => x.v != null).sort((a, b) => a.v - b.v)[0];
+  const cn = claimNote(s, verifiedCount());
+  openSheet(`<div class="row" style="justify-content:space-between"><h2 class="disp" style="font-size:30px;margin:0">This week</h2><button class="btn sm ghost" data-close>Close</button></div>
+   <div class="stack" style="margin-top:8px">${list}
+   ${nx || cn ? `<div style="background:var(--tint);border-radius:14px;padding:14px"><div style="font-weight:700">${nx ? esc(nx[1] - s + ' points to ' + nx[0]) : 'Top tier'}</div><div class="note" style="margin-top:2px">${low ? esc(low.p.name) + ' is your fastest route up.' : ''}${cn ? ' ' + esc(cn) + '.' : ''}</div></div>` : ''}
+   <button class="btn" data-go="you">See all six</button></div>`);
 }
 
-function vPillars() {
-  const p = PID[sel], rs = state.readings.filter(r => r.pillar === sel).sort((a, b) => a.date < b.date ? -1 : 1);
-  const r = latest(sel), v = pct(r);
-  const chips = PILLARS.map(x => { const pv = pct(latest(x.id)); return `<button class="chip" data-sel="${x.id}" aria-pressed="${x.id === sel}">${x.name}<span style="opacity:.6;font-size:12px;margin-left:4px">${pv == null ? '' : pv}</span></button>`; }).join('');
-  const heights = [6, 10, 16, 24, 34, 46, 58, 70, 82, 92, 96, 90, 80, 66, 52, 38, 26, 16, 10, 6];
-  const mark = v == null ? -1 : Math.min(19, Math.floor(v / 5));
-  const dist = heights.map((h, i) => `<i style="height:${h}%;${i === mark ? 'background:#4C7BFF' : ''}"></i>`).join('');
-  const last = rs.slice(-8), vals = last.map(x => pct(x));
-  const lo = Math.min(...vals), hi = Math.max(...vals);
-  const trend = last.map((x, i) => `<i title="${esc(fmtVal(x))}" style="height:${hi === lo ? 70 : Math.round(30 + (vals[i] - lo) / (hi - lo) * 70)}%;${i === last.length - 1 ? 'background:var(--blue)' : ''}"></i>`).join('');
-  const hist = rs.slice().reverse().map(x => `<div class="li"><div style="flex:1"><div style="font-weight:600">${esc(fmtVal(x))} <span class="note">${esc(p.unit)}</span></div><div class="note">${fmtDate(x.date)} · ${esc(x.source || '')}${x.hrv ? ' · HRV ' + esc(x.hrv) + ' ms' : ''}${x.note ? ' · ' + esc(x.note) : ''}</div><div style="margin-top:2px">${badge(trustOf(x), true)}${!x.proofId && assets && mode === 'cloud' ? ` <button class="btn sm ghost" data-addproof="${esc(x.id)}" style="height:32px;margin-left:6px">Add proof</button>` : ''}</div></div><span class="num" style="font-size:20px">${pct(x)}</span><button class="btn sm ghost" data-del="${esc(x.id)}" aria-label="Delete reading">Delete</button></div>`).join('');
-  return `<div class="head"><h1 class="disp" style="font-size:40px;margin:0">Pillars</h1><button class="btn sm" data-logp="${sel}">Log ${esc(p.metric)}</button></div>
+function vYou() {
+  const t = today(), s = scoreAt(t).score, vc = verifiedCount(), ct = claimed(s, vc), p = state.profile || {};
+  const rows = PILLARS.map(x => { const r = latest(x.id), v = pct(r), tr = trustOf(r); return `<button class="li" data-pillar="${x.id}" style="width:100%;border-left:0;border-right:0;border-bottom:0;background:none;cursor:pointer;text-align:left;padding:10px 0;min-height:64px">
+    <div style="flex:1"><div style="font-weight:700;font-size:16px">${x.name}${tr === 'verified' ? ' <span style="color:var(--blue)" aria-label="verified">✓</span>' : ''}</div><div class="note" style="font-size:13px">${esc(sentence(x.id, v))}</div></div>
+    ${v != null ? `<span class="num" style="font-size:26px;width:44px;text-align:right">${v}</span>` : `<span style="font-size:13px;font-weight:700;color:var(--blue)">Add</span>`}
+    <span aria-hidden="true" style="color:var(--mute);font-size:20px;width:12px">›</span></button>`; }).join('');
+  const done = state.moves[t] || [false, false, false];
+  let week = 0; for (let i = 0; i < 7; i++) { const m = state.moves[addDays(t, -i)]; if (m && m.some(Boolean)) week++; }
+  const moves = state.moveNames.map((m, i) => `<button class="row" data-move="${i}" aria-pressed="${!!done[i]}" style="min-height:52px;padding:6px 0;border:0;background:none;cursor:pointer;text-align:left;width:100%"><span style="width:26px;height:26px;border-radius:13px;border:2px solid ${done[i] ? 'var(--blue)' : 'var(--line)'};background:${done[i] ? 'var(--blue)' : 'transparent'};display:flex;align-items:center;justify-content:center;color:#fff;flex:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><span style="font-weight:600;font-size:15px;${done[i] ? 'color:var(--mute);text-decoration:line-through' : ''}">${esc(m)}</span></button>`).join('');
+  const nt = nextTest();
+  return `<div class="head"><div><h1 class="disp" style="font-size:40px;margin:0">${esc(p.name || 'You')}</h1><div class="note">${esc(p.city || '')}${p.twin ? ' · Twin City ' + esc(p.twin) : ''}</div></div>
+   ${s != null ? `<div style="text-align:right"><div class="num" style="font-size:34px;font-weight:800">${s}</div><div style="font-size:12px;font-weight:700">${esc(ct[0])}</div></div>` : ''}</div>
   <div class="wrap stack" style="padding-top:6px">
-   <div class="grid3" role="group" aria-label="Choose pillar">${chips}</div>
-   ${r ? `<div style="background:var(--night);color:#fff;border-radius:20px;padding:18px" class="stack">
-    <div class="row" style="justify-content:space-between;align-items:flex-start"><div><div style="font-size:12px;font-weight:600;color:#AEB4BB">${esc(p.name)} · ${esc(p.metric)}</div>
-    <div class="row" style="align-items:baseline;gap:8px;margin-top:4px"><span class="num" style="font-size:60px;font-weight:800">${esc(fmtVal(r))}</span><span style="color:#AEB4BB;font-size:14px">${esc(p.unit)}</span></div></div>
-    <div style="text-align:right"><span class="pill">${sel === 'sleep' ? v + ' / 100' : 'Top ' + Math.max(1, 100 - v) + '%'}</span><div style="margin-top:8px">${badge(trustOf(r)).replace('var(--mute)', '#AEB4BB').replace('var(--blue)', '#8FB0FF')}</div></div></div>
-    <div style="font-weight:700">${sel === 'sleep' ? 'Sleep score ' + v + ' of 100' : 'Better than ' + v + '% of ' + esc(groupLabel(sel).charAt(0).toLowerCase() + groupLabel(sel).slice(1))}</div>
-    ${sel === 'sleep' ? '' : `<div><div class="dist" aria-hidden="true">${dist}</div><div class="row" style="justify-content:space-between;font-size:11px;color:#AEB4BB;border-top:1px solid #2B3138;padding-top:6px;margin-top:6px"><span>Bottom</span><span style="color:#8FB0FF;font-weight:700">You</span><span>Top</span></div></div>`}
-    <div class="grid2" style="background:#1C2127;border-radius:12px;padding:12px;font-size:13px"><div><div style="font-size:11px;color:#AEB4BB">Compared with</div><div style="font-weight:600">${esc(groupLabel(sel))}</div></div><div><div style="font-size:11px;color:#AEB4BB">Last reading</div><div style="font-weight:600">${fmtDate(r.date)} · ${esc(r.source || '')}</div></div></div>
-    <div style="font-size:11px;color:#AEB4BB">Reference: ${esc(REF[sel].src)}${sel === 'cardio' && r.source !== 'Lab test' ? ' Watch estimates are compared with lab-measured values.' : ''}${sel === 'body' && r.source !== 'DEXA scan' ? ' Reference uses DEXA; other methods can differ by several points.' : ''}</div>
-   </div>
-   ${last.length > 1 ? `<div class="card"><div class="row" style="justify-content:space-between"><span class="lab">Your trend</span><span style="font-weight:700;color:var(--blue);font-size:14px">${vals[vals.length - 1] - vals[0] >= 0 ? '+' : ''}${vals[vals.length - 1] - vals[0]} pts since ${fmtDate(last[0].date)}</span></div><div class="trend" style="margin-top:12px" aria-hidden="true">${trend}</div></div>` : ''}
-   <div class="card"><span class="lab">History</span>${hist}</div>`
-   : `<div class="card stack" style="text-align:center;padding:28px 18px"><div class="disp" style="font-size:28px">Not logged yet</div><p class="note" style="margin:0">Add your ${esc(p.metric.toLowerCase())} to rank this pillar against ${esc(groupLabel(sel))}.</p><button class="btn" data-logp="${sel}">Log ${esc(p.metric)}</button></div>`}
+   <div class="card" style="padding:6px 16px"><div class="lab" style="padding-top:10px">Your six</div>${rows}</div>
+   <div class="card" style="padding:12px 16px"><div class="row" style="justify-content:space-between"><span class="lab">Today’s moves</span><span class="note">Active ${week} of the last 7 days</span></div>${moves}</div>
+   <button class="card row" data-testsheet style="cursor:pointer;text-align:left;width:100%;color:var(--ink)">${nt ? `<div style="flex:1"><div class="lab">Next retest</div><div style="font-weight:700;margin-top:2px">${esc(nt.title)}</div></div><span class="num" style="font-size:30px">${Math.max(0, daysBetween(t, nt.date))}</span><span class="note">days</span>` : `<div style="flex:1"><div style="font-weight:700">Plan a retest</div><div class="note">A date to train for keeps you climbing.</div></div><span aria-hidden="true" style="color:var(--mute);font-size:20px">›</span>`}</button>
+   <button class="btn ghost" data-go="settings">Settings & privacy</button>
   </div>`;
+}
+function pillarSheet(pid) {
+  const p = PID[pid], rs = state.readings.filter(r => r.pillar === pid).sort((a, b) => a.date < b.date ? -1 : 1), r = latest(pid), v = pct(r), tr = trustOf(r);
+  if (!r) { openSheet(`<div class="row" style="justify-content:space-between"><h2 class="disp" style="font-size:32px;margin:0">${p.name}</h2><button class="btn sm ghost" data-close>Close</button></div><p style="font-size:16px">${esc(HELP[pid].blurb)}. ${esc(HELP[pid].how)}</p><button class="btn" data-logp="${pid}" style="width:100%">Check in ${esc(p.name.toLowerCase())}</button>`); return; }
+  const first = rs.length > 1 ? rs[0] : null, change = first ? v - pct(first) : null;
+  const heights = [6, 10, 16, 24, 34, 46, 58, 70, 82, 92, 96, 90, 80, 66, 52, 38, 26, 16, 10, 6], mark = Math.min(19, Math.floor(v / 5));
+  const hist = rs.slice().reverse().map(x => `<div class="li"><div style="flex:1"><div style="font-weight:600">${esc(fmtVal(x))} <span class="note">${esc(p.unit)}</span></div><div class="note">${fmtDate(x.date)} · ${esc(x.source || '')}</div></div><button class="btn sm ghost" data-del="${esc(x.id)}" aria-label="Delete reading">Delete</button></div>`).join('');
+  openSheet(`<div class="row" style="justify-content:space-between"><h2 class="disp" style="font-size:32px;margin:0">${p.name}</h2><button class="btn sm ghost" data-close>Close</button></div>
+   <div style="margin-top:10px"><span class="num" style="font-size:64px;font-weight:800">${esc(fmtVal(r))}</span> <span class="note" style="font-size:15px">${esc(p.metric === 'Sleep' ? 'a night' : p.metric)}</span></div>
+   <p style="font-size:18px;font-weight:700;margin:4px 0 4px">${esc(sentence(pid, v))}.</p>
+   <p class="note" style="margin:0 0 14px;font-size:14px">${change != null && change !== 0 ? (change > 0 ? 'Up ' : 'Down ') + Math.abs(change) + ' since ' + fmtDate(first.date) + ' · ' : ''}Last checked in ${ago(r.date)} · ${badge(tr, true)}</p>
+   <div class="grid2" style="margin-bottom:12px"><button class="btn" data-logp="${pid}">Update</button>${!r.proofId && tr !== 'verified' && assets && mode === 'cloud' ? `<button class="btn ghost" data-addproof="${esc(r.id)}">Add proof</button>` : `<button class="btn ghost" data-close>Done</button>`}</div>
+   <details class="more"><summary>How we know</summary><div class="stack" style="gap:8px;padding:8px 0 4px">
+    ${pid === 'sleep' ? '' : `<div class="dist" aria-hidden="true">${heights.map((h, i) => `<i style="height:${h}%;${i === mark ? 'background:#4C7BFF' : 'background:var(--soft)'}"></i>`).join('')}</div>`}
+    <div class="note">Compared with ${esc(groupLabel(pid))}. Source: ${esc(REF[pid].src)}</div></div></details>
+   <details class="more"><summary>History (${rs.length})</summary>${hist}</details>`);
+}
+function testSheet() {
+  const t = today(), tests = state.tests.filter(x => x.date >= t).sort((a, b) => a.date < b.date ? -1 : 1);
+  openSheet(`<div class="row" style="justify-content:space-between"><h2 class="disp" style="font-size:30px;margin:0">Retests</h2><button class="btn sm ghost" data-close>Close</button></div>
+   ${tests.map(x => `<div class="li"><div style="flex:1"><div style="font-weight:700">${esc(x.title)}</div><div class="note">${fmtDate(x.date)} · ${daysBetween(t, x.date)} days${x.target ? ' · target ' + esc(x.target) : ''}</div></div><button class="btn sm ghost" data-deltest="${esc(x.id)}">Remove</button></div>`).join('')}
+   <form id="fTest" class="stack" style="gap:10px;margin-top:12px">
+    <div class="field"><label for="tTitle">What are you retesting?</label><input id="tTitle" required placeholder="Grip retest"></div>
+    <div class="grid2"><div class="field"><label for="tPillar">Measure</label><select id="tPillar">${PILLARS.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}</select></div><div class="field"><label for="tDate">Date</label><input id="tDate" type="date" required min="${t}" value="${addDays(t, 28)}"></div></div>
+    <div class="field"><label for="tTarget">Target (optional)</label><input id="tTarget" placeholder="56 kg"></div>
+    <button class="btn" type="submit">Add retest</button></form>`);
+}
+
+let ckStep = 'pick', ckResult = null;
+function vCheckin() {
+  const t = today();
+  if (ckStep === 'done' && ckResult) {
+    const r = state.readings.find(x => x.id === ckResult.id), v = pct(r), p = PID[r.pillar], d = ckResult.prev == null ? null : v - ckResult.prev;
+    const next = PILLARS.find(x => !latest(x.id)), n = scoreAt(t).n;
+    return `<section class="reveal on" style="justify-content:center;text-align:center">
+     <div class="note" style="color:#AEB4BB;font-size:14px">${esc(p.name)}</div>
+     <div class="num" style="font-size:clamp(110px,34vw,150px);font-weight:800;margin-top:6px">${v}</div>
+     <p style="font-size:20px;font-weight:700;margin:6px auto 0;max-width:300px">${esc(sentence(r.pillar, v))}.</p>
+     ${d != null && d !== 0 ? `<p style="margin:10px 0 0"><span class="pill">${d > 0 ? ICON.up : ICON.down}${Math.abs(d)} since last time</span></p>` : ''}
+     ${n < 3 ? `<p style="color:#AEB4BB;margin:18px 0 0">${3 - n} more to unlock your score.</p>` : ''}
+     <div style="flex:1;min-height:40px;max-height:120px"></div>
+     <div class="stack" style="gap:8px">${n < 3 && next ? `<button class="btn light" data-logp="${next.id}">Next: ${next.name}</button>` : `<button class="btn light" id="ckDone">See my score</button>`}
+     <button class="btn ghost" data-go="checkin" style="color:#fff;border-color:#3A4048">Check in something else</button></div></section>`;
+  }
+  if (ckStep === 'pick') {
+    const cards = PILLARS.map(x => { const r = latest(x.id); return `<button class="card row" data-logp="${x.id}" style="cursor:pointer;text-align:left;width:100%;color:var(--ink);min-height:72px"><div style="flex:1"><div style="font-weight:700;font-size:17px">${x.name}</div><div class="note">${esc(HELP[x.id].blurb)}</div></div><span class="note" style="white-space:nowrap">${r ? ago(r.date) : 'New'}</span><span aria-hidden="true" style="color:var(--mute);font-size:20px">›</span></button>`; }).join('');
+    return `<div class="head"><h1 class="disp" style="font-size:40px;margin:0">Check in</h1><button class="btn sm ghost" data-go="home">Close</button></div>
+     <div class="wrap stack" style="padding-top:4px"><p class="note" style="margin:0;font-size:15px">What do you want to update?</p>${cards}</div>`;
+  }
+  const p = PID[logPillar], h = HELP[logPillar];
+  const big = 'class="bigin" required inputmode="decimal" type="number"';
+  const inputs = {
+    cardio: `<input id="v1" ${big} step="0.1" min="10" max="95" placeholder="49" aria-label="VO2 max">`,
+    strength: `<div class="grid2"><div class="field"><label for="v1">Right hand</label><input id="v1" ${big} step="0.1" min="5" max="120" placeholder="52"></div><div class="field"><label for="v2">Left hand</label><input id="v2" ${big} step="0.1" min="5" max="120" placeholder="49"></div></div>`,
+    body: `<input id="v1" ${big} step="0.1" min="3" max="65" placeholder="14.2" aria-label="Body fat percent">`,
+    recovery: `<input id="v1" ${big} min="30" max="120" placeholder="52" aria-label="Resting heart rate"><details class="more"><summary>Add HRV too</summary><div class="field" style="padding-top:8px"><label for="v2">HRV (ms)</label><input id="v2" inputmode="numeric" type="number" min="5" max="250" placeholder="68"></div></details>`,
+    sleep: `<div class="grid2"><div class="field"><label for="v1">Hours</label><input id="v1" ${big} min="2" max="14" placeholder="7"></div><div class="field"><label for="v2">Minutes</label><input id="v2" class="bigin" inputmode="numeric" type="number" min="0" max="59" placeholder="40"></div></div>`,
+    perform: `<div class="grid2"><div class="field"><label for="v1">Minutes</label><input id="v1" ${big} min="12" max="90" placeholder="18"></div><div class="field"><label for="v2">Seconds</label><input id="v2" class="bigin" required inputmode="numeric" type="number" min="0" max="59" placeholder="54"></div></div>`
+  }[logPillar];
+  const srcs = p.sources.map((s, i) => `<label class="srcchip"><input type="radio" name="src" value="${esc(s)}"${i === 0 ? ' checked' : ''}><span>${esc(s)}</span></label>`).join('');
+  return `<div class="head"><button class="btn sm ghost" data-go="checkin">‹ Back</button><button class="btn sm ghost" data-go="home">Close</button></div>
+   <form id="fLog" class="wrap stack" style="padding-top:4px;gap:16px">
+    <div><div class="lab">${esc(p.name)}</div><h1 class="disp" style="font-size:clamp(34px,10vw,44px);margin:4px 0 0">${esc(h.q)}</h1></div>
+    <div class="stack" style="gap:8px">${inputs}${h.unit ? `<div class="note" style="text-align:center">${esc(h.unit)}</div>` : ''}</div>
+    <p class="note" style="margin:0;font-size:14px">${esc(h.how)}</p>
+    <div class="stack" style="gap:8px"><span class="lab">Measured by</span><div class="row" style="flex-wrap:wrap;gap:8px">${srcs}</div></div>
+    <details class="more"><summary>Different day${assets && mode === 'cloud' ? ' or add proof' : ''}</summary><div class="stack" style="gap:10px;padding-top:8px">
+     <div class="field"><label for="lDate">Date</label><input id="lDate" type="date" required max="${t}" value="${t}"></div>
+     ${assets && mode === 'cloud' ? `<div class="field"><label for="lProof">Proof (lab report, scan or race result)</label><input id="lProof" type="file" accept="image/*,application/pdf" style="padding:10px 12px;height:auto"><span class="note">Verified measures earn a check and unlock Elite and Apex.</span></div>` : ''}
+    </div></details>
+    <button class="btn" type="submit" style="height:56px;font-size:17px">Save</button>
+   </form>`;
 }
 
 function nextTest() { const t = today(); return state.tests.filter(x => x.date >= t).sort((a, b) => a.date < b.date ? -1 : 1)[0] || null; }
-function vAscend() {
-  const t = today(), s = scoreAt(t).score;
-  const vc = verifiedCount(), tier = s != null ? claimed(s, vc) : null, nx = s != null ? nextTier(s) : null, cn = claimNote(s, vc);
-  const ladder = TIERS.map((x, i) => { const cur = tier && tier[0] === x[0], past = tier && x[1] < tier[1]; return `<div class="stack" style="gap:6px"><div style="height:8px;border-radius:4px;background:${cur ? '#fff' : past ? '#4C7BFF' : '#2B3138'}"></div><span style="font-size:10px;font-weight:${cur ? 800 : 600};color:${cur ? '#fff' : '#8A9099'}">${x[0].toUpperCase()}</span><span style="font-size:10px;color:#8A9099">${i === 0 ? '<60' : x[1] === 90 ? '90+' : x[1] + 's'}</span></div>`; }).join('');
-  const low = PILLARS.map(p => ({ p, v: pct(latest(p.id)) })).filter(x => x.v != null).sort((a, b) => a.v - b.v)[0];
-  const done = state.moves[t] || [false, false, false];
-  const moves = state.moveNames.map((m, i) => `<button class="row" data-move="${i}" aria-pressed="${!!done[i]}" style="min-height:56px;padding:8px 12px;border-radius:14px;border:1px solid ${done[i] ? 'var(--blue)' : 'var(--line)'};background:${done[i] ? 'var(--tint)' : 'var(--card)'};cursor:pointer;text-align:left;width:100%"><span style="width:26px;height:26px;border-radius:13px;border:2px solid ${done[i] ? 'var(--blue)' : 'var(--line)'};background:${done[i] ? 'var(--blue)' : 'transparent'};display:flex;align-items:center;justify-content:center;color:#fff;flex:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><span style="font-weight:600;font-size:15px">${esc(m)}</span></button>`).join('');
-  let week = 0; for (let i = 0; i < 7; i++) { const m = state.moves[addDays(t, -i)]; if (m && m.some(Boolean)) week++; }
-  let streak = 0; for (let i = 0; i < 400; i++) { const m = state.moves[addDays(t, -i)]; if (m && m.some(Boolean)) streak++; else if (i > 0) break; }
-  const lastHrv = state.readings.filter(r => r.pillar === 'recovery' && r.hrv).sort((a, b) => a.date < b.date ? 1 : -1)[0];
-  const tests = state.tests.filter(x => x.date >= t).sort((a, b) => a.date < b.date ? -1 : 1);
-  const testRows = tests.map(x => `<div class="li"><span style="width:56px;font-size:12px;font-weight:700;color:var(--mute)">${fmtDate(x.date)}</span><div style="flex:1"><div style="font-weight:600">${esc(x.title)}</div><div class="note">${esc(PID[x.pillar].name)}${x.target ? ' · target ' + esc(x.target) : ''}</div></div><span class="num" style="font-size:22px">${daysBetween(t, x.date)}d</span><button class="btn sm ghost" data-deltest="${esc(x.id)}" aria-label="Remove test">Remove</button></div>`).join('');
-  return `<div class="head"><h1 class="disp" style="font-size:40px;margin:0">Ascend</h1>${tier ? `<span class="pill" style="background:var(--ink);color:var(--bg)">${tier[0]}</span>` : ''}</div>
-  <div class="wrap stack" style="padding-top:6px">
-   <div style="background:var(--night);color:#fff;border-radius:20px;padding:18px">
-    ${s != null ? `<div class="row" style="justify-content:space-between;align-items:flex-end"><div><div style="font-size:12px;font-weight:600;color:#AEB4BB">Your tier</div><div class="disp" style="font-size:52px;margin-top:4px">${tier[0]}</div></div><div style="text-align:right"><div class="num" style="font-size:40px;font-weight:800">${s}</div><div style="font-size:11px;color:#AEB4BB">RNKED</div></div></div>
-    <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:18px">${ladder}</div>
-    <div style="margin-top:14px;background:#1F2A44;border-radius:12px;padding:10px 12px;font-size:14px">${nx ? `<b style="color:#B7CBFF">${nx[1] - s} point${nx[1] - s === 1 ? '' : 's'} to ${nx[0]}.</b> ` : '<b style="color:#B7CBFF">You are at the top tier.</b> '}${low ? 'Fastest route: ' + esc(low.p.name.toLowerCase()) + ', your lowest pillar.' : ''}${cn ? '<br><b style="color:#fff">' + esc(cn) + '.</b> Elite takes 2 verified pillars, Apex takes 3.' : ''}</div>`
-    : `<div class="disp" style="font-size:36px">Unranked</div><p style="color:#AEB4BB;margin:6px 0 0">Log three pillars to get your tier.</p>`}
-   </div>
-   <div class="card stack"><div class="row" style="justify-content:space-between"><span class="lab">Today</span><button class="btn sm ghost" data-go="settings">Edit moves</button></div>
-    <div class="grid2"><div style="background:var(--soft);border-radius:12px;padding:12px"><div class="note">Active days</div><div class="row" style="align-items:baseline;gap:6px"><span class="num" style="font-size:30px">${week}</span><span class="note">of the last 7</span></div></div>
-    <div style="background:var(--soft);border-radius:12px;padding:12px"><div class="note">${lastHrv ? 'Latest HRV' : 'Streak'}</div><div class="row" style="align-items:baseline;gap:6px"><span class="num" style="font-size:30px">${lastHrv ? esc(lastHrv.hrv) : streak}</span><span class="note">${lastHrv ? 'ms · ' + fmtDate(lastHrv.date) : streak === 1 ? 'day' : 'days'}</span></div></div></div>
-    ${moves}</div>
-   <div class="card stack"><span class="lab">Next tests</span>${testRows || '<p class="note" style="margin:0">Schedule a retest to give yourself a date to train for.</p>'}
-    <form id="fTest" class="stack" style="gap:10px;border-top:1px solid var(--line);padding-top:12px">
-     <div class="grid2"><div class="field"><label for="tPillar">Pillar</label><select id="tPillar">${PILLARS.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}</select></div><div class="field"><label for="tDate">Date</label><input id="tDate" type="date" required min="${t}" value="${addDays(t, 28)}"></div></div>
-     <div class="grid2"><div class="field"><label for="tTitle">Test</label><input id="tTitle" required placeholder="Grip retest"></div><div class="field"><label for="tTarget">Target</label><input id="tTarget" placeholder="56 kg"></div></div>
-     <button class="btn ghost" type="submit">Add test</button></form></div>
-  </div>`;
-}
-
-function vLog() {
-  const p = PID[logPillar], t = today();
-  const chips = PILLARS.map(x => `<button type="button" class="chip" data-lp="${x.id}" aria-pressed="${x.id === logPillar}">${x.name}</button>`).join('');
-  const f = {
-    cardio: `<div class="field"><label for="v1">VO₂ max (mL/kg/min)</label><input id="v1" required inputmode="decimal" type="number" step="0.1" min="10" max="95" placeholder="49"></div>`,
-    strength: `<div class="grid2"><div class="field"><label for="v1">Right hand, best (kg)</label><input id="v1" required inputmode="decimal" type="number" step="0.1" min="5" max="120" placeholder="52"></div><div class="field"><label for="v2">Left hand, best (kg)</label><input id="v2" required inputmode="decimal" type="number" step="0.1" min="5" max="120" placeholder="49"></div></div><p class="note" style="margin:0">Take the best of three squeezes on each hand. The reference adds both hands together.</p>`,
-    body: `<div class="field"><label for="v1">Body fat (%)</label><input id="v1" required inputmode="decimal" type="number" step="0.1" min="3" max="65" placeholder="14.2"></div>`,
-    recovery: `<div class="grid2"><div class="field"><label for="v1">Resting heart rate (bpm)</label><input id="v1" required inputmode="numeric" type="number" min="30" max="120" placeholder="52"></div><div class="field"><label for="v2">HRV (ms, optional)</label><input id="v2" inputmode="numeric" type="number" min="5" max="250" placeholder="68"></div></div><p class="note" style="margin:0">HRV is tracked, not ranked: devices measure it differently.</p>`,
-    sleep: `<div class="grid2"><div class="field"><label for="v1">Average hours</label><input id="v1" required inputmode="numeric" type="number" min="2" max="14" placeholder="7"></div><div class="field"><label for="v2">Minutes</label><input id="v2" inputmode="numeric" type="number" min="0" max="59" placeholder="41"></div></div>`,
-    perform: `<div class="grid2"><div class="field"><label for="v1">Minutes</label><input id="v1" required inputmode="numeric" type="number" min="12" max="90" placeholder="18"></div><div class="field"><label for="v2">Seconds</label><input id="v2" required inputmode="numeric" type="number" min="0" max="59" placeholder="54"></div></div>`
-  }[logPillar];
-  return `<div class="head"><h1 class="disp" style="font-size:40px;margin:0">Log a reading</h1></div>
-  <form id="fLog" class="wrap stack" style="padding-top:6px">
-   <div class="grid3" role="group" aria-label="Pillar">${chips}</div>
-   <div class="card stack"><div><div style="font-weight:700">${esc(p.name)} · ${esc(p.metric)}</div><div class="note">Compared with ${esc(groupLabel(logPillar))}</div></div>
-   ${f}
-   <div class="grid2"><div class="field"><label for="lDate">Date</label><input id="lDate" type="date" required max="${t}" value="${t}"></div>
-   <div class="field"><label for="lSrc">Measured by</label><select id="lSrc">${p.sources.map(s => `<option>${esc(s)}</option>`).join('')}</select></div></div>
-   <div class="field"><label for="lNote">Note (optional)</label><input id="lNote" maxlength="120" placeholder="Same scanner, 7am fasted"></div>
-   ${assets && mode === 'cloud' ? `<div class="field"><label for="lProof">Proof for verification (optional)</label><input id="lProof" type="file" accept="image/*,application/pdf" style="padding:10px 12px;height:auto"><span class="note">A lab report, DEXA scan or race result. Only the founder sees it. Verified readings get a check and unlock Elite and Apex.</span></div>` : ''}
-   <button class="btn" type="submit">Save reading</button></div>
-   <p class="note">Your data is ${mode === 'cloud' ? 'saved privately to your Claude account and syncs across your devices' : 'saved on this device only. Open the app signed in to sync it'}.</p>
-  </form>`;
-}
 
 function reviewQueue() {
   const items = [];
@@ -835,7 +862,7 @@ async function decide(spec, status) {
 }
 function vSettings() {
   const p = state.profile || {};
-  return `<div class="head"><h1 class="disp" style="font-size:40px;margin:0">Settings</h1><button class="btn sm ghost" data-go="home">Done</button></div>
+  return `<div class="head"><h1 class="disp" style="font-size:40px;margin:0">Settings</h1><button class="btn sm ghost" data-go="you">Done</button></div>
   <div class="wrap stack" style="padding-top:6px">
    <form id="fProfile" class="card stack"><span class="lab">Profile</span>
     <div class="grid2"><div class="field"><label for="sName">First name</label><input id="sName" required value="${esc(p.name || '')}"></div><div class="field"><label for="sYear">Birth year</label><input id="sYear" required inputmode="numeric" pattern="[0-9]{4}" value="${esc(p.birthYear || '')}"></div></div>
@@ -866,7 +893,7 @@ function vSettings() {
 document.addEventListener('click', e => {
   const b = e.target.closest('button,[data-go]'); if (!b) return;
   const d = b.dataset;
-  if (d.go) return go(d.go);
+  if (d.go) { if (d.go === 'checkin') ckStep = 'pick'; return go(d.go); }
   if (d.close !== undefined) return closeSheet();
   if (b.id === 'ring') { played = false; return render(); }
   if (b.id === 'moved') return movedSheet();
@@ -886,12 +913,14 @@ document.addEventListener('click', e => {
   if (d.approve) return decide(d.approve, 'verified');
   if (d.reject) return decide(d.reject, 'rejected');
   if (d.addproof) { const inp = $('#proofPick'); inp.dataset.rid = d.addproof; inp.value = ''; inp.click(); return; }
-  if (d.pillar) { sel = d.pillar; return go('pillars'); }
+  if (d.pillar) return pillarSheet(d.pillar);
+  if (d.testsheet !== undefined) return testSheet();
+  if (b.id === 'ckDone') { played = false; return go('home'); }
   if (d.sel) { sel = d.sel; return render(); }
-  if (d.logp) { logPillar = d.logp; return go('log'); }
+  if (d.logp) { logPillar = d.logp; ckStep = 'enter'; return go('checkin'); }
   if (d.lp) { logPillar = d.lp; return render(); }
-  if (d.del) { state.readings = state.readings.filter(r => r.id !== d.del); save(); toast('Reading deleted'); return render(); }
-  if (d.deltest) { state.tests = state.tests.filter(x => x.id !== d.deltest); save(); return render(); }
+  if (d.del) { const gone = state.readings.find(r => r.id === d.del); state.readings = state.readings.filter(r => r.id !== d.del); save(); toast('Deleted'); render(); if (gone && sheetOpen) pillarSheet(gone.pillar); return; }
+  if (d.deltest) { state.tests = state.tests.filter(x => x.id !== d.deltest); save(); render(); if (sheetOpen) testSheet(); return; }
   if (d.move) { const t = today(), m = (state.moves[t] || [false, false, false]).slice(); m[+d.move] = !m[+d.move]; state.moves[t] = m; save(); return render(); }
   if (b.id === 'copyBk') { navigator.clipboard.writeText(JSON.stringify(state)).then(() => toast('Backup copied'), () => { $('#bk').value = JSON.stringify(state); toast('Select the text above and copy it'); }); return; }
   if (b.id === 'restore') { try { const s = normalize(JSON.parse($('#bk').value)); if (!s.profile) throw 0; state = s; save(); toast('Backup restored'); go('home'); } catch (err) { toast('That backup could not be read'); } return; }
@@ -920,7 +949,7 @@ document.addEventListener('submit', e => {
     const y = +val('oYear'), cy = new Date().getFullYear();
     if (!(y > cy - 100 && y <= cy - 18)) return toast('Enter a birth year for an adult');
     state.profile = { name: val('oName').trim().slice(0, 30), birthYear: y, sex: val('oSex'), city: val('oCity').trim().slice(0, 40), twin: val('oTwin').trim().slice(0, 40) };
-    save(); if (mcp || standalone) startSoundtrack(); logPillar = 'cardio'; go('log'); toast('Now log your first pillar'); return;
+    save(); if (mcp || standalone) startSoundtrack(); ckStep = 'pick'; go('checkin'); return;
   }
   if (f.id === 'fProfile') {
     const y = +val('sYear'), cy = new Date().getFullYear();
@@ -931,7 +960,7 @@ document.addEventListener('submit', e => {
   }
   if (f.id === 'fLog') {
     const v1 = parseFloat(val('v1')), v2raw = val('v2'), v2 = v2raw === '' || v2raw == null ? null : parseFloat(v2raw);
-    const r = { id: uid(), pillar: logPillar, date: val('lDate'), source: val('lSrc'), note: (val('lNote') || '').trim().slice(0, 120), ts: Date.now() };
+    const prevPct = pct(latest(logPillar)); const r = { id: uid(), pillar: logPillar, date: val('lDate') || today(), source: (f.querySelector('input[name=src]:checked') || {}).value || PID[logPillar].sources[0], note: (val('lNote') || '').trim().slice(0, 120), ts: Date.now() };
     if (logPillar === 'strength') { r.r = v1; r.l = v2; }
     else if (logPillar === 'sleep') r.v = +(v1 + (v2 || 0) / 60).toFixed(3);
     else if (logPillar === 'perform') r.v = Math.round(v1 * 60 + (v2 || 0));
@@ -939,14 +968,11 @@ document.addEventListener('submit', e => {
     const pf = f.querySelector('#lProof'), file = pf && pf.files && pf.files[0];
     state.readings.push(r); save();
     if (file) uploadProof(file).then(up => { if (up) { r.proofId = up.id; r.proofType = up.type; save(); toast('Proof sent for review'); } });
-    const n = scoreAt(today()).n, missing = PILLARS.find(p => !latest(p.id));
-    if (n < 3 && missing) { logPillar = missing.id; toast('Saved. ' + (3 - n) + ' more to unlock your score'); return render(); }
-    toast('Saved · ' + PID[r.pillar].name + ' ' + pct(r) + (r.pillar === 'sleep' ? '/100' : 'th percentile'));
-    played = false; return go('home');
+    ckResult = { id: r.id, prev: prevPct }; ckStep = 'done'; render(); window.scrollTo(0, 0); return;
   }
   if (f.id === 'fTest') {
     state.tests.push({ id: uid(), pillar: val('tPillar'), date: val('tDate'), title: val('tTitle').trim().slice(0, 40), target: val('tTarget').trim().slice(0, 20) });
-    save(); toast('Test added'); return render();
+    save(); toast('Retest added'); render(); closeSheet(); return;
   }
 });
 
