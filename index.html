@@ -612,7 +612,7 @@ function soundtrackCard() {
   if (state.soundOn === false) return '';
   const t = todaysTrack();
   const eq = `<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`;
-  if (t) return `<div class="stcard">${eq}<div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:600;color:#FFB547">On repeat · today’s track</div><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.name)}</div><div style="font-size:12px;color:#BDAB9C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.artist)}</div></div><button class="btn sm ghost" id="stNext" aria-label="Next track" style="color:#fff;border-color:#4A3528;width:40px;padding:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5l10 7-10 7zM17 5h2v14h-2z"/></svg></button>${standalone && spPlayer && spReady ? `<button class="btn sm" id="stToggle">${spPlaying ? 'Pause' : 'Play'}</button>` : `<a class="btn sm" href="${esc(t.url)}" target="_blank" rel="noopener" style="text-decoration:none">Play</a>`}</div>`;
+  if (t) return `<div class="stcard">${eq}<div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:600;color:#FFB547">On repeat · today’s track</div><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.name)}</div><div style="font-size:12px;color:#BDAB9C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.artist)}</div></div><button class="btn sm ghost" id="stNext" aria-label="Next track" style="color:#fff;border-color:#4A3528;width:40px;padding:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5l10 7-10 7zM17 5h2v14h-2z"/></svg></button>${standalone && ((spPlayer && spReady) || spConn) ? `<button class="btn sm" id="stToggle">${spPlaying ? 'Pause' : 'Play'}</button>` : standalone && IOS && stStatus === 'ok' ? `<button class="btn sm" id="stPlayApp">Play</button>` : `<a class="btn sm" href="${esc(t.url)}" target="_blank" rel="noopener" style="text-decoration:none">Play</a>`}</div>${spNeedApp ? `<div class="note" style="margin-top:6px;color:#EADBCB">Open the Spotify app once, come back, and tap Play. RNKED starts your song there.</div>` : ''}`;
   if ((!mcp && !standalone) || stStatus === 'off') return '';
   const msg = { loading: 'Finding your soundtrack…', add: 'Add Spotify in claude.ai Settings → Connectors to get your soundtrack.', reauth: 'Reconnect Spotify in claude.ai Settings → Connectors.', allow: 'Let RNKED read your Spotify listening to pick today’s track.', empty: 'Spotify didn’t return any most-played tracks yet.', error: 'Spotify didn’t answer. Try again in a moment.', idle: 'Your soundtrack loads from Spotify.', needid: 'Add your Spotify Client ID to switch on your soundtrack (see setup).', login: 'Connect Spotify and your on-repeat song plays here every morning.', premium: 'Playing inside RNKED needs Spotify Premium on this account.', unsupported: 'This browser can’t play Spotify here. Tap Play to open it in Spotify.' }[stStatus] || '';
   const btn = stStatus === 'allow' || stStatus === 'error' || stStatus === 'empty' || stStatus === 'login' ? `<button class="btn sm" id="stConnect">${stStatus === 'allow' || stStatus === 'login' ? 'Connect' : 'Retry'}</button>` : '';
@@ -625,6 +625,8 @@ function refreshSoundtrackCard() { const el = $('#stSlot'); if (el) el.innerHTML
 const SPOTIFY_CLIENT_ID = '11c9923f42434c1399cfe78f7675b2eb';
 const SP_SCOPES = 'streaming user-read-email user-read-private user-top-read user-read-recently-played user-modify-playback-state user-read-playback-state';
 const SP_KEY = 'rnked.sp';
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let spConn = null, spNeedApp = false;
 let standalone = false, spPlayer = null, spDevice = null, spReady = false, begun = false, spPlaying = false, spSdkLoading = false;
 const redirectUri = () => location.origin + location.pathname;
 function spTok() { try { return JSON.parse(localStorage.getItem(SP_KEY) || 'null'); } catch (e) { return null; } }
@@ -694,19 +696,45 @@ async function spInit() {
   if (!spTok()) { stStatus = 'login'; return; }
   stStatus = 'loading'; refreshSoundtrackCard();
   await spLoadTracks();
-  if (stStatus === 'ok') spLoadSdk();
+  if (stStatus === 'ok' && !IOS) spLoadSdk();
   if (view === 'home') render();
 }
 function needBegin() { return standalone && !begun && state.soundOn !== false && stStatus === 'ok' && !!todaysTrack() && !!spTok(); }
+/* iPhone browsers can't play Spotify inside a web page, so on iPhone RNKED tells your Spotify app to play instead. */
 async function spPlayFade(track) {
-  const t0 = Date.now();
-  while (!spReady && Date.now() - t0 < 10000 && stStatus === 'ok') await new Promise(r => setTimeout(r, 200));
-  if (!spReady) { if (stStatus === 'ok') toast('Spotify could not start here. Tap Play to open it in Spotify.'); return; }
-  try { await spPlayer.setVolume(0); } catch (e) {}
-  try { await spApi('/me/player/play?device_id=' + encodeURIComponent(spDevice), { method: 'PUT', body: JSON.stringify({ uris: [track.uri] }) }); }
-  catch (e) { if (e.status === 403) { stStatus = 'premium'; refreshSoundtrackCard(); } else toast('Spotify could not start the track.'); return; }
-  const steps = 48, dur = 9000;
-  for (let i = 1; i <= steps; i++) { const x = i / steps, v = 0.85 * (x * x * (3 - 2 * x)); setTimeout(() => { try { spPlayer.setVolume(v); } catch (e) {} }, (dur / steps) * i); }
+  if (!IOS) {
+    const t0 = Date.now();
+    while (!spReady && Date.now() - t0 < 6000 && stStatus === 'ok') await new Promise(r => setTimeout(r, 200));
+    if (spReady) {
+      try {
+        try { await spPlayer.setVolume(0); } catch (e) {}
+        await spApi('/me/player/play?device_id=' + encodeURIComponent(spDevice), { method: 'PUT', body: JSON.stringify({ uris: [track.uri] }) });
+        const steps = 48, dur = 9000;
+        for (let i = 1; i <= steps; i++) { const x = i / steps, v = 0.85 * (x * x * (3 - 2 * x)); setTimeout(() => { try { spPlayer.setVolume(v); } catch (e) {} }, (dur / steps) * i); }
+        return;
+      } catch (e) { if (e.status === 403) { stStatus = 'premium'; refreshSoundtrackCard(); return; } }
+    }
+  }
+  if (await spConnectPlay(track)) return;
+  spNeedApp = true; refreshSoundtrackCard();
+}
+async function spConnectPlay(track) {
+  try {
+    const r = await spApi('/me/player/devices'), ds = ((r && r.devices) || []).filter(d => !d.is_restricted);
+    const d = ds.find(x => x.is_active) || ds.find(x => /smartphone/i.test(x.type)) || ds[0];
+    if (!d) return false;
+    const q = '&device_id=' + encodeURIComponent(d.id);
+    let fade = d.supports_volume !== false;
+    if (fade) { try { await spApi('/me/player/volume?volume_percent=0' + q, { method: 'PUT' }); } catch (e) { fade = false; } }
+    await spApi('/me/player/play?' + q.slice(1), { method: 'PUT', body: JSON.stringify({ uris: [track.uri] }) });
+    spConn = d.id; spPlaying = true; spNeedApp = false; refreshSoundtrackCard();
+    if (fade) for (let i = 1; i <= 9; i++) { const x = i / 9; setTimeout(() => spApi('/me/player/volume?volume_percent=' + Math.round(80 * x * x * (3 - 2 * x)) + q, { method: 'PUT' }).catch(() => {}), i * 1000); }
+    return true;
+  } catch (e) { if (e.status === 403) { stStatus = 'premium'; refreshSoundtrackCard(); return true; } return false; }
+}
+async function spConnToggle() {
+  if (!spConn) return;
+  try { await spApi('/me/player/' + (spPlaying ? 'pause' : 'play') + '?device_id=' + encodeURIComponent(spConn), { method: 'PUT' }); spPlaying = !spPlaying; refreshSoundtrackCard(); } catch (e) { spConn = null; refreshSoundtrackCard(); }
 }
 function beginRitual() {
   if (spPlayer && spPlayer.activateElement) { try { spPlayer.activateElement(); } catch (e) {} }
@@ -1206,10 +1234,11 @@ document.addEventListener('click', e => {
   if (b.id === 'ring') { played = false; return render(); }
   if (b.id === 'moved') return movedSheet();
   if (b.id === 'share') return shareSheet();
-  if (b.id === 'stNext') { if (state.soundtrack) { state.soundtrack.skip = (state.soundtrack.skip || 0) + 1; save(); refreshSoundtrackCard(); const nt = todaysTrack(); if (standalone && spReady && nt && nt.uri) spApi('/me/player/play?device_id=' + encodeURIComponent(spDevice), { method: 'PUT', body: JSON.stringify({ uris: [nt.uri] }) }).catch(() => {}); } return; }
+  if (b.id === 'stNext') { if (state.soundtrack) { state.soundtrack.skip = (state.soundtrack.skip || 0) + 1; save(); refreshSoundtrackCard(); const nt = todaysTrack(); if (standalone && (spConn || spReady) && nt && nt.uri) spApi('/me/player/play?device_id=' + encodeURIComponent(spConn || spDevice), { method: 'PUT', body: JSON.stringify({ uris: [nt.uri] }) }).catch(() => {}); } return; }
   if (b.id === 'stConnect') return connectSoundtrack();
   if (b.id === 'beginOv') return beginRitual();
-  if (b.id === 'stToggle') { if (spPlayer) spPlayer.togglePlay(); return; }
+  if (b.id === 'stToggle') { if (spConn) spConnToggle(); else if (spPlayer) spPlayer.togglePlay(); return; }
+  if (b.id === 'stPlayApp') { const t = todaysTrack(); if (t) spConnectPlay(t).then(ok => { if (!ok) { spNeedApp = true; refreshSoundtrackCard(); window.open(t.url, '_blank'); } }); return; }
   if (d.soundtoggle !== undefined) { state.soundOn = state.soundOn === false; save(); if (state.soundOn) startSoundtrack(); else if (stUnwatch) { stUnwatch(); stUnwatch = null; } return render(); }
   if (d.soundshare !== undefined) { state.shareSound = !state.shareSound; save(); return render(); }
   if (b.id === 'saveCard') { if (!cardBlob || !downloads) return; downloads.save({ filename: 'rnked-score.png', data: cardBlob }).then(() => toast('Saved'), err => { if (err && err.code !== 'declined') toast('Could not save. Press and hold the image instead.'); }); return; }
