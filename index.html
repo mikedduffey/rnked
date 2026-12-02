@@ -686,7 +686,7 @@ function soundtrackCard() {
   if (state.soundOn === false) return '';
   const t = todaysTrack();
   const eq = `<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`;
-  if (t) return `<div class="stcard">${eq}<div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:600;color:#FFB547">On repeat · today’s track</div><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.name)}</div><div style="font-size:12px;color:#BDAB9C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.artist)}</div></div><button class="btn sm ghost" id="stNext" aria-label="Next track" style="color:#fff;border-color:#4A3528;width:40px;padding:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5l10 7-10 7zM17 5h2v14h-2z"/></svg></button>${standalone && IOS && (pvAudio || pvUrl) ? `${pvAudio ? `<button class="btn sm" id="pvToggle">${pvOn ? 'Pause' : 'Play'}</button>` : `<button class="btn sm" id="pvStart">Play</button>`}` : standalone && ((spPlayer && spReady) || spConn) ? `<button class="btn sm" id="stToggle">${spPlaying ? 'Pause' : 'Play'}</button>` : standalone && IOS && stStatus === 'ok' ? `<button class="btn sm" id="stPlayApp">Play</button>` : `<a class="btn sm" href="${esc(t.url)}" target="_blank" rel="noopener" style="text-decoration:none">Play</a>`}</div>${standalone && IOS && pvAudio ? `<div class="row" style="justify-content:space-between;margin-top:6px"><span class="note" style="color:#EADBCB">${pvOn ? 'Playing a 30-second clip' : 'Clip paused'}</span><a href="${esc(t.url)}" target="_blank" rel="noopener" style="color:#FFB547;font-weight:700;font-size:13px">Full song in Spotify ›</a></div>` : ''}${spNeedApp && !pvUrl ? `<div class="note" style="margin-top:6px;color:#EADBCB">Open the Spotify app once, come back, and tap Play. RNKED starts your song there.</div>` : ''}`;
+  if (t) return `<div class="stcard">${eq}<div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:600;color:#FFB547">On repeat · today’s track</div><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.name)}</div><div style="font-size:12px;color:#BDAB9C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.artist)}</div></div><button class="btn sm ghost" id="stNext" aria-label="Next track" style="color:#fff;border-color:#4A3528;width:40px;padding:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5l10 7-10 7zM17 5h2v14h-2z"/></svg></button>${standalone && IOS ? `<button class="btn sm" id="pvToggle">${pvOn ? 'Pause' : pvWant ? 'Loading…' : 'Play'}</button>` : standalone && ((spPlayer && spReady) || spConn) ? `<button class="btn sm" id="stToggle">${spPlaying ? 'Pause' : 'Play'}</button>` : standalone && IOS && stStatus === 'ok' ? `<button class="btn sm" id="stPlayApp">Play</button>` : `<a class="btn sm" href="${esc(t.url)}" target="_blank" rel="noopener" style="text-decoration:none">Play</a>`}</div>${standalone && IOS && pvNone && !pvAudio ? `<div class="row" style="justify-content:space-between;margin-top:6px"><span class="note" style="color:#EADBCB">No clip found for these songs. Tap ⏭ for another.</span><a href="${esc(t.url)}" target="_blank" rel="noopener" style="color:#FFB547;font-weight:700;font-size:13px">Spotify ›</a></div>` : ''}${standalone && IOS && (pvAudio || pvWant) ? `<div class="row" style="justify-content:space-between;margin-top:6px"><span class="note" style="color:#EADBCB">${pvWant && !pvAudio ? 'Finding your clip…' : pvTrack && pvTrack !== t ? 'Clip: ' + esc(pvTrack.name) : pvOn ? 'Playing a 30-second clip' : 'Clip paused'}</span><a href="${esc(t.url)}" target="_blank" rel="noopener" style="color:#FFB547;font-weight:700;font-size:13px">Full song in Spotify ›</a></div>` : ''}${spNeedApp && !IOS ? `<div class="note" style="margin-top:6px;color:#EADBCB">Open the Spotify app once, come back, and tap Play. RNKED starts your song there.</div>` : ''}`;
   if ((!mcp && !standalone) || stStatus === 'off') return '';
   const msg = { loading: 'Finding your soundtrack…', add: 'Add Spotify in claude.ai Settings → Connectors to get your soundtrack.', reauth: 'Reconnect Spotify in claude.ai Settings → Connectors.', allow: 'Let RNKED read your Spotify listening to pick today’s track.', empty: 'Spotify didn’t return any most-played tracks yet.', error: 'Spotify didn’t answer. Try again in a moment.', idle: 'Your soundtrack loads from Spotify.', needid: 'Add your Spotify Client ID to switch on your soundtrack (see setup).', login: 'Connect Spotify and your on-repeat song plays here every morning.', premium: 'Playing inside RNKED needs Spotify Premium on this account.', unsupported: 'This browser can’t play Spotify here. Tap Play to open it in Spotify.' }[stStatus] || '';
   const btn = stStatus === 'allow' || stStatus === 'error' || stStatus === 'empty' || stStatus === 'login' ? `<button class="btn sm" id="stConnect">${stStatus === 'allow' || stStatus === 'login' ? 'Connect' : 'Retry'}</button>` : '';
@@ -811,49 +811,78 @@ async function spConnToggle() {
   if (!spConn) return;
   try { await spApi('/me/player/' + (spPlaying ? 'pause' : 'play') + '?device_id=' + encodeURIComponent(spConn), { method: 'PUT' }); spPlaying = !spPlaying; refreshSoundtrackCard(); } catch (e) { spConn = null; refreshSoundtrackCard(); }
 }
-/* iPhone: play a 30-second clip of today's song inside RNKED (Apple's public song previews), fading in, with a link to the full song in Spotify. */
-let pvUrl = null, pvFor = null, pvCors = false, pvAudio = null, pvCtx = null, pvGain = null, pvOn = false;
-function pvLookup(t) {
+/* iPhone: play a 30-second clip of today's song inside RNKED, fading in. Never hands off to Spotify by itself. */
+const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+let pvNone = false, pvUrl = null, pvCors = false, pvFor = null, pvPending = null, pvWant = false, pvOn = false, pvTrack = null;
+let pvCtx = null, pvGain = null, pvA = null, pvB = null, pvAudio = null;
+function jsonp(url) {
   return new Promise(res => {
-    let fin = false; const cb = '__itcb' + Math.random().toString(36).slice(2), sc = document.createElement('script');
+    let fin = false; const cb = '__cb' + Math.random().toString(36).slice(2), sc = document.createElement('script');
     const done = v => { if (fin) return; fin = true; try { delete window[cb]; } catch (e) {} sc.remove(); res(v); };
-    window[cb] = j => { const rs = (j && j.results) || [], a = String(t.artist || '').toLowerCase().split(',')[0].trim(), n = String(t.name || '').toLowerCase().split(' (')[0].split(' - ')[0].trim();
-      const hit = rs.find(r => r.previewUrl && String(r.artistName || '').toLowerCase().includes(a) && String(r.trackName || '').toLowerCase().includes(n)) || rs.find(r => r.previewUrl && String(r.artistName || '').toLowerCase().includes(a)) || null;
-      done(hit ? hit.previewUrl : null); };
-    sc.src = 'https://itunes.apple.com/search?media=music&entity=song&limit=10&term=' + encodeURIComponent(String(t.name || '').split(' (')[0] + ' ' + String(t.artist || '').split(',')[0]) + '&callback=' + cb;
-    sc.onerror = () => done(null); setTimeout(() => done(null), 8000); document.head.appendChild(sc);
+    window[cb] = j => done(j); sc.onerror = () => done(null); setTimeout(() => done(null), 7000);
+    sc.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cb; document.head.appendChild(sc);
   });
 }
-async function pvPrepare() {
-  const t = todaysTrack(); if (!IOS || !t || pvFor === (t.uri || t.name)) return;
-  pvFor = t.uri || t.name; pvUrl = null; pvCors = false;
-  const u = await pvLookup(t); if (pvFor !== (t.uri || t.name)) return;
-  pvUrl = u;
-  if (u) { try { const r = await fetch(u, { headers: { Range: 'bytes=0-1' } }); pvCors = r.ok || r.status === 206; } catch (e) { pvCors = false; } }
-  refreshSoundtrackCard();
+const norm = x => String(x || '').toLowerCase().replace(/\(.*?\)|\[.*?\]|feat\..*| - .*/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+function pick(list, t, name, artist, url) {
+  const n = norm(t.name), a = norm(String(t.artist || '').split(',')[0]);
+  const ok = list.filter(r => url(r));
+  return ok.find(r => norm(name(r)).includes(n) && norm(artist(r)).includes(a)) || ok.find(r => norm(artist(r)).includes(a) && (norm(name(r)).includes(n.split(' ')[0]) || n.includes(norm(name(r)).split(' ')[0]))) || null;
 }
-function pvStop() { if (pvAudio) { try { pvAudio.pause(); } catch (e) {} } pvAudio = null; pvOn = false; }
-/* Must run inside a tap. */
-function pvPlay() {
-  if (!pvUrl) return false;
-  pvStop();
-  const a = new Audio(); a.playsInline = true; a.preload = 'auto';
-  if (pvCors) a.crossOrigin = 'anonymous';
-  a.src = pvUrl;
-  let ramp = false;
-  if (pvCors) { try { const AC = window.AudioContext || window.webkitAudioContext; pvCtx = pvCtx || new AC(); const src = pvCtx.createMediaElementSource(a); pvGain = pvCtx.createGain(); pvGain.gain.value = 0.0001; src.connect(pvGain); pvGain.connect(pvCtx.destination); pvCtx.resume(); ramp = true; } catch (e) { ramp = false; } }
-  if (!ramp) a.volume = 0.05;
-  const p = a.play(); if (p && p.catch) p.catch(() => { pvOn = false; refreshSoundtrackCard(); });
-  pvAudio = a; pvOn = true;
-  const t0 = pvCtx ? pvCtx.currentTime : 0;
-  if (ramp) { pvGain.gain.setValueAtTime(0.0001, t0); pvGain.gain.exponentialRampToValueAtTime(0.9, t0 + 9); }
-  else { let i = 0; const iv = setInterval(() => { i++; try { a.volume = Math.min(0.9, 0.05 + 0.85 * (i / 45)); } catch (e) {} if (i >= 45) clearInterval(iv); }, 200); }
-  a.addEventListener('timeupdate', () => { if (a.duration && a.duration - a.currentTime < 5 && !a._out) { a._out = true; if (ramp && pvGain) { const n = pvCtx.currentTime; pvGain.gain.cancelScheduledValues(n); pvGain.gain.setValueAtTime(pvGain.gain.value, n); pvGain.gain.exponentialRampToValueAtTime(0.0001, n + 4.5); } } });
-  a.addEventListener('ended', () => { pvOn = false; refreshSoundtrackCard(); });
-  refreshSoundtrackCard();
-  return true;
+async function corsOk(u) { try { const r = await fetch(u, { headers: { Range: 'bytes=0-1' } }); return r.ok || r.status === 206; } catch (e) { return false; } }
+async function clipFor(t) {
+  const q = String(t.name || '').split(' (')[0] + ' ' + String(t.artist || '').split(',')[0];
+  const out = [];
+  const it = await jsonp('https://itunes.apple.com/search?media=music&entity=song&limit=15&term=' + encodeURIComponent(q));
+  const h1 = it && pick(it.results || [], t, r => r.trackName, r => r.artistName, r => r.previewUrl); if (h1) out.push(h1.previewUrl);
+  const dz = await jsonp('https://api.deezer.com/search?output=jsonp&limit=15&q=' + encodeURIComponent(q));
+  const h2 = dz && pick(dz.data || [], t, r => r.title, r => r.artist && r.artist.name, r => r.preview); if (h2) out.push(h2.preview);
+  for (const u of out) if (await corsOk(u)) return { url: u, cors: true };
+  return out.length ? { url: out[0], cors: false } : null;
 }
-function pvToggle() { if (!pvAudio) return; if (pvAudio.paused) { if (pvCtx) pvCtx.resume(); pvAudio.play(); pvOn = true; } else { pvAudio.pause(); pvOn = false; } refreshSoundtrackCard(); }
+function pvPrepare() {
+  if (!IOS) return Promise.resolve();
+  const st = state.soundtrack, first = todaysTrack(); if (!st || !first) return Promise.resolve();
+  const key = (first.uri || first.name) + ':' + (st.skip || 0);
+  if (pvFor === key && pvPending) return pvPending;
+  pvFor = key; pvUrl = null; pvTrack = null;
+  pvPending = (async () => {
+    const n = Math.min(5, st.tracks.length), start = st.tracks.indexOf(first);
+    for (let i = 0; i < n; i++) {
+      const t = st.tracks[(start + i) % n], c = await clipFor(t);
+      if (pvFor !== key) return;
+      if (c) { pvUrl = c.url; pvCors = c.cors; pvTrack = t; break; }
+    }
+    if (!pvUrl) { pvWant = false; pvNone = true; } else pvNone = false;
+    refreshSoundtrackCard();
+    if (pvWant && pvUrl) pvStart();
+  })();
+  return pvPending;
+}
+/* Call inside a tap: unlocks sound on iPhone so the clip can start the moment it's ready. */
+function pvUnlock() {
+  try { const AC = window.AudioContext || window.webkitAudioContext; if (!pvCtx) { pvCtx = new AC(); pvGain = pvCtx.createGain(); pvGain.gain.value = 0.0001; pvGain.connect(pvCtx.destination); } pvCtx.resume(); } catch (e) {}
+  if (!pvA) { pvA = new Audio(); pvA.crossOrigin = 'anonymous'; pvA.playsInline = true; try { pvCtx.createMediaElementSource(pvA).connect(pvGain); } catch (e) {} }
+  if (!pvB) { pvB = new Audio(); pvB.playsInline = true; }
+  for (const el of [pvA, pvB]) { if (!el.src || el.src === SILENT) { el.src = SILENT; const p = el.play(); if (p && p.catch) p.catch(() => {}); } }
+}
+function pvStart() {
+  if (!pvUrl) return;
+  pvWant = false;
+  const useA = pvCors && pvCtx && pvGain, el = useA ? pvA : pvB, other = useA ? pvB : pvA;
+  try { other.pause(); } catch (e) {}
+  el.src = pvUrl; el.currentTime = 0; el._out = false;
+  if (useA) { const t0 = pvCtx.currentTime; pvGain.gain.cancelScheduledValues(t0); pvGain.gain.setValueAtTime(0.0001, t0); pvGain.gain.exponentialRampToValueAtTime(0.9, t0 + 9); }
+  else { el.volume = 0.05; let i = 0; const iv = setInterval(() => { i++; try { el.volume = Math.min(0.9, 0.05 + 0.85 * i / 45); } catch (e) {} if (i >= 45) clearInterval(iv); }, 200); }
+  el.ontimeupdate = () => { if (useA && el.duration && el.duration - el.currentTime < 5 && !el._out) { el._out = true; const n = pvCtx.currentTime; pvGain.gain.cancelScheduledValues(n); pvGain.gain.setValueAtTime(Math.max(0.0001, pvGain.gain.value), n); pvGain.gain.exponentialRampToValueAtTime(0.0001, n + 4.5); } };
+  el.onended = () => { pvOn = false; refreshSoundtrackCard(); };
+  const p = el.play(); if (p && p.catch) p.catch(() => { pvOn = false; refreshSoundtrackCard(); });
+  pvAudio = el; pvOn = true; refreshSoundtrackCard();
+}
+/* Tap handler: unlock now, start now or as soon as the clip is found. */
+function pvPlay() { pvUnlock(); if (pvUrl) pvStart(); else { pvWant = true; if (pvNone) { pvNone = false; pvFor = null; pvPending = null; } pvPrepare(); refreshSoundtrackCard(); } return true; }
+function pvStop() { if (pvAudio) { try { pvAudio.pause(); } catch (e) {} } pvAudio = null; pvOn = false; pvWant = false; }
+function pvToggle() { if (!pvAudio) return pvPlay(); if (pvAudio.paused) { pvUnlock(); if (pvCtx) pvCtx.resume(); pvAudio.play(); pvOn = true; } else { pvAudio.pause(); pvOn = false; } refreshSoundtrackCard(); }
 function beginRitual() {
   if (spPlayer && spPlayer.activateElement) { try { spPlayer.activateElement(); } catch (e) {} }
   begun = true;
@@ -912,6 +941,7 @@ async function boot() {
   clearTimeout(timer);
   if (mode === 'cloud') { if (state.profile && !state.joined) state.joined = today(); startCrew(); }
   if ((mcp || standalone) && state.profile) startSoundtrack();
+  if (standalone && IOS) pvPrepare();
   if (standalone) supaInit();
   if (!done) { done = true; start(); } else { if (state.profile && view === 'onboard') view = 'home'; render(); }
 }
@@ -1358,11 +1388,10 @@ document.addEventListener('click', e => {
   if (b.id === 'ring') { played = false; return render(); }
   if (b.id === 'moved') return movedSheet();
   if (b.id === 'share') return shareSheet();
-  if (b.id === 'stNext') { if (state.soundtrack) { state.soundtrack.skip = (state.soundtrack.skip || 0) + 1; save(); refreshSoundtrackCard(); const nt = todaysTrack(); if (IOS) { const was = pvOn; pvStop(); pvPrepare().then(() => { if (was) refreshSoundtrackCard(); }); return; } if (standalone && (spConn || spReady) && nt && nt.uri) spApi('/me/player/play?device_id=' + encodeURIComponent(spConn || spDevice), { method: 'PUT', body: JSON.stringify({ uris: [nt.uri] }) }).catch(() => {}); } return; }
+  if (b.id === 'stNext') { if (state.soundtrack) { state.soundtrack.skip = (state.soundtrack.skip || 0) + 1; save(); refreshSoundtrackCard(); const nt = todaysTrack(); if (IOS) { const was = pvOn || !!pvAudio; pvStop(); if (was) pvPlay(); else pvPrepare(); return; } if (standalone && (spConn || spReady) && nt && nt.uri) spApi('/me/player/play?device_id=' + encodeURIComponent(spConn || spDevice), { method: 'PUT', body: JSON.stringify({ uris: [nt.uri] }) }).catch(() => {}); } return; }
   if (b.id === 'stConnect') return connectSoundtrack();
   if (b.id === 'beginOv') return beginRitual();
   if (b.id === 'pvToggle') { pvToggle(); return; }
-  if (b.id === 'pvStart') { pvPlay(); return; }
   if (b.id === 'stToggle') { if (spConn) spConnToggle(); else if (spPlayer) spPlayer.togglePlay(); return; }
   if (b.id === 'stPlayApp') { const t = todaysTrack(); if (t) spConnectPlay(t).then(ok => { if (!ok) { spNeedApp = true; refreshSoundtrackCard(); window.open(t.url, '_blank'); } }); return; }
   if (d.soundtoggle !== undefined) { state.soundOn = state.soundOn === false; save(); if (state.soundOn) startSoundtrack(); else if (stUnwatch) { stUnwatch(); stUnwatch = null; } return render(); }
