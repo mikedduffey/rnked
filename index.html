@@ -416,7 +416,7 @@ async function supaLoad() {
   if (error) throw error;
   crewInfo = (data && data[0]) || null;
   supaOn = !!crewInfo; supaStatus = supaOn ? 'on' : 'none';
-  if (supaOn) { isOwner = !!crewInfo.is_owner; await Promise.all([supaMembers(), supaRespects(), supaFeed()]); supaPublish(true); supaSubscribe(); }
+  if (supaOn) { isOwner = !!crewInfo.is_owner; await Promise.all([supaMembers(), supaRespects(), supaFeed(), twinLoad().catch(() => {})]); supaPublish(true); supaSubscribe(); }
   if (!sheetOpen && state.profile && ['home', 'crew'].includes(view)) render();
 }
 async function supaMembers() { const { data } = await sb.from('crew_members').select('user_id,doc'); const m = {}; for (const r of data || []) if (r.doc && r.doc.name) m[r.user_id] = r.doc; crew = m; }
@@ -475,6 +475,79 @@ function vCrewJoin() {
    ${off ? `<div class="card"><b>The crew is offline right now.</b><p class="note" style="margin:4px 0 0">Check your connection and reopen RNKED.</p></div>` : `<form id="fCode" class="card stack"><label class="lab" for="cCode">Invite code</label><input id="cCode" required maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="6 letters" style="font-size:26px;text-align:center;letter-spacing:.2em;text-transform:uppercase;font-weight:800"><button class="btn" type="submit">Join the crew</button></form>`}
   </div>`;
 }
+
+
+/* ---------- run twin: same music, same routes (Spotify gave everyone an anonymous Audio Twin; this one is local and real) ---------- */
+const SPOTS = { Austin: ['Lady Bird Lake Trail', 'Shoal Creek', 'Barton Creek Greenbelt', 'Zilker / Barton Springs', 'Mount Bonnell', 'Mueller Lake Park', 'Walnut Creek', 'Brushy Creek', 'UT / campus track'] };
+const RUNTIME = { early: 'Early mornings', midday: 'Midday', evening: 'Evenings' };
+let twins = null, twinMine = null, twinPollN = 0;
+const titleCase = t => t.replace(/\b\w/g, c => c.toUpperCase());
+async function twinLoad() {
+  if (!supaOn) return;
+  const [p, t] = await Promise.all([sb.from('twin_profiles').select('*').eq('user_id', me).maybeSingle(), sb.rpc('my_twins')]);
+  twinMine = (p && p.data) || null;
+  const list = (t && t.data) || [];
+  const seen = state.twinMutual || [];
+  for (const x of list) if (x.mutual && !seen.includes(x.user_id)) { toast('It’s mutual with ' + x.name + '. Say hi.'); seen.push(x.user_id); state.twinMutual = seen; writeLocal(); }
+  twins = list;
+}
+function twinCard() {
+  if (!supaOn) return '';
+  if (!twinMine) return `<div class="drop"><div class="kick">Run twin</div><div class="dbig" style="font-size:52px">Find your twin</div>
+    <div class="dline">Spotify gave you an audio twin somewhere in the world, and no way to say hi. RNKED finds yours here: same music, same routes, same city.</div>
+    <button class="btn sm" data-twinedit style="margin-top:14px;position:relative;z-index:3">Find my twin</button></div>`;
+  const t = (twins || [])[0];
+  if (!t) return `<div class="card"><div class="row" style="justify-content:space-between"><span class="kick">Run twin</span><button class="btn sm ghost" data-twinedit style="height:32px">Edit</button></div><div class="disp" style="font-size:34px;margin-top:8px">Still looking</div><p style="margin:6px 0 0;color:#EADBCB">No one in the crew lines up with you yet. As it grows, your twin shows up here.</p></div>`;
+  const bits = [t.shared_artists.length ? 'You both play ' + t.shared_artists.slice(0, 3).map(titleCase).join(', ') : '', t.shared_spots.length ? 'Both run ' + t.shared_spots.slice(0, 2).map(x => Object.values(SPOTS).flat().find(y => y.toLowerCase() === x) || titleCase(x)).join(' and ') : '', t.same_time && twinMine.run_time ? RUNTIME[twinMine.run_time].toLowerCase() : ''].filter(Boolean);
+  const act = t.mutual ? `<div class="pill" style="height:40px;margin-top:14px">It’s mutual${t.handle ? ' · ' + esc(t.handle) : ''}</div>` : t.waved ? `<p class="note" style="margin:12px 0 0;font-size:13px">Sent. If ${esc(t.name)} feels the same, you’ll both find out. If not, nobody knows.</p>` : `<button class="btn sm" data-wave="${esc(t.user_id)}" style="margin-top:14px">Up for a run?</button>`;
+  return `<div class="drop"><div class="row" style="justify-content:space-between;position:relative"><span class="kick">Your run twin · ${t.score}% match</span><button class="btn sm ghost" data-twinedit style="height:32px;position:relative;z-index:3">Edit</button></div>
+    <div class="row" style="margin-top:12px;gap:14px">${avatar(t.name, 52)}<div class="dbig" style="margin:0;font-size:52px">${esc(t.name)}</div></div>
+    <div class="dline">${esc(bits.join(' · ') || 'Close on music and routes')}.</div>${act}
+    ${(twins || []).length > 1 ? `<p class="note" style="margin:10px 0 0">${twins.length - 1} more close ${twins.length - 1 === 1 ? 'match' : 'matches'} in the crew.</p>` : ''}</div>`;
+}
+function twinSheet() {
+  const m = twinMine || {}, sx = sexKey(), spots = SPOTS[state.profile.city] || SPOTS.Austin;
+  const arts = (m.artists || []).map(titleCase), defOpen = m.open_to || (sx === 'f' ? 'men' : 'women');
+  const radio = (name, val, label, on) => `<label class="srcchip"><input type="radio" name="${name}" value="${val}" ${on ? 'checked' : ''}><span>${label}</span></label>`;
+  openSheet(`<h2 class="disp" style="font-size:34px;margin:4px 0 4px">Find your run twin</h2>
+   <p class="note" style="margin:0 0 12px;font-size:13px">We pair you with someone in the crew who plays what you play and runs where you run. No swiping, no photos.</p>
+   <form id="fTwin" class="stack">
+    <div class="field"><label>Your top 5 artists <span class="note">(your Wrapped top 5 works)</span></label>
+     ${[0, 1, 2, 3, 4].map(i => `<input id="ta${i}" value="${esc(arts[i] || '')}" placeholder="Artist ${i + 1}" autocomplete="off">`).join('')}
+     ${spTok() ? '<button type="button" class="btn sm ghost" id="twinSpotify">Fill from Spotify</button>' : ''}</div>
+    <div class="field"><label>Where you usually run</label><div class="row" style="flex-wrap:wrap;gap:8px">${spots.map(s => `<label class="srcchip"><input type="checkbox" name="spot" value="${esc(s.toLowerCase())}" ${(m.spots || []).includes(s.toLowerCase()) ? 'checked' : ''}><span>${esc(s)}</span></label>`).join('')}</div></div>
+    <div class="field"><label>When</label><div class="row" style="flex-wrap:wrap;gap:8px">${Object.keys(RUNTIME).map(k => radio('rt', k, RUNTIME[k], (m.run_time || 'early') === k)).join('')}</div></div>
+    <div class="field"><label>Are you single or taken?</label><div class="row" style="flex-wrap:wrap;gap:8px">${radio('st', 'single', 'Single', m.status !== 'taken')}${radio('st', 'taken', 'Married or partnered', m.status === 'taken')}</div>
+     <p class="note" style="margin:0">Private. Never shown to anyone. If you’re taken, we only pair you with other ${sx === 'f' ? 'women' : 'men'}.</p></div>
+    <div class="field" id="openBox"><label>If you’re single, who are you open to meeting?</label><div class="row" style="flex-wrap:wrap;gap:8px">${radio('op', 'women', 'Women', defOpen === 'women')}${radio('op', 'men', 'Men', defOpen === 'men')}${radio('op', 'everyone', 'Everyone', defOpen === 'everyone')}${radio('op', 'friends', 'Just training partners', defOpen === 'friends')}</div>
+     <p class="note" style="margin:0">Also private. You’re only paired with someone if it goes both ways.</p></div>
+    <div class="field"><label for="tHandle">Instagram or number <span class="note">(only shown if it’s mutual)</span></label><input id="tHandle" maxlength="40" value="${esc(m.handle || '')}" placeholder="@yourname"></div>
+    <button class="btn" type="submit">Find my twin</button>
+    ${twinMine ? '<button type="button" class="btn ghost" id="twinOff">Stop pairing me</button>' : ''}
+   </form>`);
+}
+const tv = id => ($('#' + id) || {}).value || '';
+async function twinSave(f) {
+  const artists = [...new Set([0, 1, 2, 3, 4].map(i => tv('ta' + i).trim().toLowerCase()).filter(Boolean))];
+  if (artists.length < 3) { toast('Add at least 3 artists'); return; }
+  const st = (f.querySelector('input[name=st]:checked') || {}).value || 'single';
+  const row = { user_id: me, sex: sexKey(), birth_year: +state.profile.birthYear, status: st, open_to: st === 'taken' ? 'friends' : ((f.querySelector('input[name=op]:checked') || {}).value || 'friends'),
+    artists, spots: [...f.querySelectorAll('input[name=spot]:checked')].map(x => x.value), run_time: (f.querySelector('input[name=rt]:checked') || {}).value || null, handle: tv('tHandle').trim().slice(0, 40) || null, updated_at: new Date().toISOString() };
+  const { error } = await sb.from('twin_profiles').upsert(row);
+  if (error) { toast('Couldn’t save right now'); return; }
+  closeSheet(); await twinLoad(); render();
+  toast(twins && twins.length ? 'Found your twin' : 'Saved. We’ll pair you as the crew grows.');
+}
+async function twinWave(u) {
+  const { data, error } = await sb.rpc('wave_twin', { p_to: u });
+  if (error) { toast('Couldn’t send right now'); return; }
+  await twinLoad(); render();
+  if (!data) toast('Sent. Nobody finds out unless it’s mutual.');
+}
+async function twinFillSpotify() {
+  try { const r = await spApi('/me/top/artists?time_range=medium_term&limit=5'); (r.items || []).slice(0, 5).forEach((a, i) => { const el = $('#ta' + i); if (el) el.value = a.name; }); } catch (e) { toast('Couldn’t reach Spotify'); }
+}
+async function twinOff() { await sb.from('twin_profiles').delete().eq('user_id', me); twinMine = null; twins = []; closeSheet(); render(); toast('You won’t be paired'); }
 
 /* ---------- share card ---------- */
 let cardBlob = null, cardUrl = null;
@@ -764,7 +837,7 @@ async function flush() {
 function normalize(s) {
   const d = { profile: null, readings: [], moves: {}, moveNames: state.moveNames, tests: [], updatedAt: 0, crewOn: true, publicPillars: { body: false }, events: [], seenVerified: [], lastTier: null, joined: null, soundtrack: null, soundOn: true, shareSound: true, drops: {} };
   if (!s || typeof s !== 'object') return d;
-  return { profile: s.profile || null, readings: Array.isArray(s.readings) ? s.readings.filter(r => r && PID[r.pillar]) : [], moves: s.moves && typeof s.moves === 'object' ? s.moves : {}, moveNames: Array.isArray(s.moveNames) && s.moveNames.length === 3 ? s.moveNames.map(String) : d.moveNames, tests: Array.isArray(s.tests) ? s.tests : [], updatedAt: +s.updatedAt || 0, crewOn: s.crewOn !== false, publicPillars: s.publicPillars && typeof s.publicPillars === 'object' ? s.publicPillars : { body: false }, events: Array.isArray(s.events) ? s.events.slice(-12) : [], seenVerified: Array.isArray(s.seenVerified) ? s.seenVerified : [], lastTier: s.lastTier || null, joined: s.joined || null, soundtrack: s.soundtrack && Array.isArray(s.soundtrack.tracks) ? s.soundtrack : null, soundOn: s.soundOn !== false, shareSound: s.shareSound !== false, drops: s.drops && typeof s.drops === 'object' ? s.drops : {} };
+  return { profile: s.profile || null, readings: Array.isArray(s.readings) ? s.readings.filter(r => r && PID[r.pillar]) : [], moves: s.moves && typeof s.moves === 'object' ? s.moves : {}, moveNames: Array.isArray(s.moveNames) && s.moveNames.length === 3 ? s.moveNames.map(String) : d.moveNames, tests: Array.isArray(s.tests) ? s.tests : [], updatedAt: +s.updatedAt || 0, crewOn: s.crewOn !== false, publicPillars: s.publicPillars && typeof s.publicPillars === 'object' ? s.publicPillars : { body: false }, events: Array.isArray(s.events) ? s.events.slice(-12) : [], seenVerified: Array.isArray(s.seenVerified) ? s.seenVerified : [], lastTier: s.lastTier || null, joined: s.joined || null, soundtrack: s.soundtrack && Array.isArray(s.soundtrack.tracks) ? s.soundtrack : null, soundOn: s.soundOn !== false, shareSound: s.shareSound !== false, drops: s.drops && typeof s.drops === 'object' ? s.drops : {}, twinMutual: Array.isArray(s.twinMutual) ? s.twinMutual.slice(-50) : [] };
 }
 async function boot() {
   const loc = readLocal();
@@ -1015,6 +1088,7 @@ function vHome() {
    <div class="sec"><h2 class="disp">Today’s drops</h2><span class="live"><i></i>${drops.length} of 3</span></div>
    ${dropsHtml}
    ${rival}
+   ${twinCard()}
    <div class="sec"><h2 class="disp">Your six</h2><span class="note">Better than this % of ${esc(people())}</span></div>
    <div class="six">${six}</div>
    ${supaOn ? crewCardLive(s) : `<div class="card"><div class="kick">Founding crew · ${esc(state.profile.city || 'Austin')}</div>
@@ -1230,6 +1304,10 @@ document.addEventListener('click', e => {
   if (d.go) { if (d.go === 'checkin') ckStep = 'pick'; return go(d.go); }
   if (d.close !== undefined) return closeSheet();
   if (d.drop) return revealDrop(d.drop);
+  if (d.twinedit !== undefined) return twinSheet();
+  if (d.wave) return twinWave(d.wave);
+  if (b.id === 'twinSpotify') return twinFillSpotify();
+  if (b.id === 'twinOff') return twinOff();
   if (d.lady) { ladYoung = d.lady === '1'; return render(); }
   if (b.id === 'ring') { played = false; return render(); }
   if (b.id === 'moved') return movedSheet();
@@ -1284,6 +1362,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheetOpen)
 document.addEventListener('submit', e => {
   e.preventDefault();
   const f = e.target, val = id => (f.querySelector('#' + id) || {}).value;
+  if (f.id === 'fTwin') { twinSave(f); return; }
   if (f.id === 'fOnboard') {
     const y = +val('oYear'), cy = new Date().getFullYear();
     if (!(y > cy - 100 && y <= cy - 18)) return toast('Enter a birth year for an adult');
@@ -1323,6 +1402,7 @@ setInterval(() => {
   const k = dropSlot();
   if (k !== lastSlot) { lastSlot = k; if (view === 'home' && !sheetOpen && state.profile) { render(); toast(k >= 0 ? 'A new drop just landed' : 'Today’s drops are gone'); } }
   tickN++;
+  if (supaOn && tickN % 60 === 0 && view === 'home' && !sheetOpen) { const before = JSON.stringify(twins); twinLoad().then(() => { if (JSON.stringify(twins) !== before && view === 'home' && !sheetOpen) render(); }).catch(() => {}); }
   if (tickN % 4 === 0 && view === 'home') { const el = $('#tick'), f = liveFacts(); if (el && f.length > 1) { el.style.opacity = 0; setTimeout(() => { el.innerHTML = f[(tickN / 4) % f.length]; el.style.opacity = 1; }, 350); } }
 }, 1000);
 boot();
