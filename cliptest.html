@@ -1,0 +1,16 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>clip test</title></head><body style="font:16px sans-serif;padding:20px"><h1>Clip test</h1><pre id="o">running…</pre>
+<script>
+const o = document.getElementById('o'), log = t => { o.textContent += '\n' + t; };
+function jsonp(url) { return new Promise(res => { let fin = false; const cb = '__cb' + Math.random().toString(36).slice(2), sc = document.createElement('script'); const done = v => { if (fin) return; fin = true; sc.remove(); res(v); }; window[cb] = j => done(j); sc.onerror = () => done('SCRIPT_ERROR'); setTimeout(() => done('TIMEOUT'), 8000); sc.src = url + '&callback=' + cb; document.head.appendChild(sc); }); }
+(async () => {
+  const q = 'Say It Right Nelly Furtado';
+  const it = await jsonp('https://itunes.apple.com/search?media=music&entity=song&limit=5&term=' + encodeURIComponent(q));
+  log('ITUNES: ' + (typeof it === 'string' ? it : (it.results || []).map(r => r.trackName + ' | ' + r.artistName + ' | ' + (r.previewUrl ? 'HAS_PREVIEW' : 'none')).join('\n  ')));
+  const dz = await jsonp('https://api.deezer.com/search?output=jsonp&limit=5&q=' + encodeURIComponent(q));
+  log('DEEZER: ' + (typeof dz === 'string' ? dz : (dz.data || []).map(r => r.title + ' | ' + (r.artist || {}).name + ' | ' + (r.preview ? 'HAS_PREVIEW' : 'none')).join('\n  ')));
+  for (const [n, u] of [['itunes', it && it.results && it.results[0] && it.results[0].previewUrl], ['deezer', dz && dz.data && dz.data[0] && dz.data[0].preview]]) {
+    if (!u) continue; try { const r = await fetch(u, { headers: { Range: 'bytes=0-1' } }); log('CORS ' + n + ': ' + r.status); } catch (e) { log('CORS ' + n + ': BLOCKED'); }
+  }
+  log('DONE');
+})();
+</script></body></html>
