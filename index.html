@@ -619,9 +619,10 @@ async function goalRun() {
   const { data, error } = await sb.functions.invoke('goal-physique', { body: { image: goalPhoto.split(',')[1], mime: 'image/jpeg', points: pts, changes: goalPicked } });
   goalBusy = false;
   let code = data && data.error;
-  if (error && error.context && error.context.json) { try { code = (await error.context.json()).error; } catch (e) {} }
+  if (error && error.context && error.context.status === 404) code = 'NOT_DEPLOYED';
+  else if (error && error.context && error.context.json) { try { code = (await error.context.json()).error; } catch (e) {} }
   if (error || !data || !data.image) {
-    toast({ LIMIT: 'That’s 4 today. Try again tomorrow.', CREW_ONLY: 'Previews are for crew members.', BILLING: 'The AI account needs billing turned on.', NO_KEY: 'The AI key isn’t set up yet.', NO_IMAGE: 'The AI couldn’t make that one. Try another photo.', BUSY: 'The AI is busy. Try again in a minute.' }[code] || 'Couldn’t make your preview right now.');
+    toast({ LIMIT: 'That’s 4 today. Try again tomorrow.', CREW_ONLY: 'Previews are for crew members.', BILLING: 'The AI account needs billing turned on.', NO_KEY: 'The AI key isn’t set up yet.', NO_IMAGE: 'The AI couldn’t make that one. Try another photo.', BUSY: 'The AI is busy. Try again in a minute.', NOT_DEPLOYED: 'The AI step isn’t set up in Supabase yet.', SIGN_IN: 'Sign-in expired. Close and reopen RNKED.' }[code] || 'Couldn’t make your preview right now' + (code ? ' (' + code + ')' : '') + '.');
     goalSheet(); return;
   }
   goal = { before: goalPhoto, after: 'data:' + data.mime + ';base64,' + data.image, points: pts, changes: goalPicked.slice(), at: Date.now() };
@@ -780,7 +781,7 @@ function refreshSoundtrackCard() { const el = $('#stSlot'); if (el) el.innerHTML
 const SPOTIFY_CLIENT_ID = '11c9923f42434c1399cfe78f7675b2eb';
 const SP_SCOPES = 'streaming user-read-email user-read-private user-top-read user-read-recently-played user-modify-playback-state user-read-playback-state';
 const SP_KEY = 'rnked.sp';
-const BUILD = '12.02-7';
+const BUILD = '12.02-8';
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || /[?&]ios=1/.test(location.search);
 let spConn = null, spNeedApp = false;
 let standalone = false, spPlayer = null, spDevice = null, spReady = false, begun = false, spPlaying = false, spSdkLoading = false;
